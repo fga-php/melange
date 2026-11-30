@@ -41,6 +41,9 @@ use Fga\Melange\MelangeConfig;
 $checker = new MelangeChecker($pdo, new MelangeConfig(databaseSchema: 'authz'));
 ```
 
+The schema also has to be on the connection's `search_path`, because the
+generated function bodies resolve `melange_tuples` through it.
+
 ### Contextual tuples
 
 ```php
