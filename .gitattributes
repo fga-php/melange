@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+/.github export-ignore
+/.devcontainer export-ignore
+/.zed export-ignore
+/.dockerignore export-ignore
+/docker export-ignore
+/docker.just export-ignore
+/tests export-ignore
+/compose.yaml export-ignore
+/justfile export-ignore
+/mago.toml export-ignore
+/phpunit.xml.dist export-ignore
+/rector.php export-ignore
+/.composer-cache export-ignore
+/.phpunit.cache export-ignore
+/var export-ignore

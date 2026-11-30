@@ -1,0 +1,17 @@
+{
+  "name": "FGA Melange PHP",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/app",
+  "updateRemoteUserUID": false,
+  "shutdownAction": "stopCompose",
+  "postCreateCommand": "just install",
+  "customizations": {
+    "zed": {
+      "extensions": ["php"]
+    },
+    "vscode": {
+      "extensions": ["bmewburn.vscode-intelephense-client"]
+    }
+  }
+}

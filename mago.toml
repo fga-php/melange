@@ -1,0 +1,101 @@
+php-version = "8.5"
+
+[source]
+paths = ["src", "tests"]
+includes = ["vendor", "../fga/src"]
+excludes = ["var", ".composer-cache"]
+
+[formatter]
+preset = "default"
+
+[linter]
+integrations = ["php-unit"]
+
+[linter.rules]
+ambiguous-function-call = { enabled = true }
+ambiguous-constant-access = { enabled = true }
+no-fully-qualified-global-function = { enabled = true, namespaced = true }
+no-fully-qualified-global-constant = { enabled = true }
+no-fully-qualified-global-class-like = { enabled = true }
+no-redundant-use = { enabled = true }
+single-class-per-file = { enabled = true }
+excessive-parameter-list = { threshold = 9 }
+excessive-nesting = { threshold = 5 }
+cyclomatic-complexity = { threshold = 48 }
+too-many-methods = { enabled = false }
+literal-named-argument = { enabled = false }
+assertion-style = { exclude = ["tests/"] }
+no-literal-password = { exclude = ["tests/"] }
+
+[analyzer]
+strict-list-index-checks = true
+find-unused-parameters = true
+find-unused-expressions = true
+find-unused-definitions = true
+check-missing-type-hints = true
+trust-existence-checks = false
+excludes = ["tests/"]
+ignore = [
+    "mixed-assignment",
+    "redundant-type-comparison",
+    "impossible-condition",
+]
+
+[guard]
+mode = "default"
+
+[[guard.structural.rules]]
+on = "Fga\\Melange\\Exceptions\\**"
+not-on = "Fga\\Melange\\Exceptions\\MelangeException"
+target = "class"
+must-be-final = true
+must-implement = "Fga\\Exceptions\\FgaException"
+reason = "Exceptions are final and implement the FGA marker interface."
+
+[[guard.structural.rules]]
+on = "Fga\\Melange\\Support\\**"
+target = "class"
+must-be-final = true
+reason = "Support helpers are final and stateless."
+
+[[guard.structural.rules]]
+on = "Fga\\Melange\\MelangeChecker"
+target = "class"
+must-be-final = true
+reason = "The checker is final."
+
+[guard.perimeter]
+layering = ["Fga", "Fga\\Melange"]
+layering-reason = "The Melange driver may depend on the core, never the reverse."
+
+[[guard.perimeter.rules]]
+namespace = "Fga\\Melange\\"
+permit = [
+    "@self",
+    "@native",
+    "Fga\\**",
+    "PDO",
+    "PDOException",
+    "PDOStatement",
+    "PHPUnit\\**",
+]
+reason = "The driver integrates the core contracts with PDO and PostgreSQL."
+
+[[guard.perimeter.rules]]
+namespace = "Fga\\Melange\\Tests\\"
+permit = ["@all"]
+
+[[guard.perimeter.restrictions]]
+dependency = "Illuminate\\**"
+deny-from = ["Fga\\Melange\\"]
+reason = "The driver must not depend on Laravel."
+
+[[guard.perimeter.restrictions]]
+dependency = "Fga\\Melange\\Laravel\\**"
+deny-from = ["Fga\\Melange\\"]
+reason = "The driver must not depend on its Laravel wrapper."
+
+[[guard.perimeter.restrictions]]
+dependency = "PHPUnit\\**"
+allow-from = ["Fga\\Melange\\Testing\\", "Fga\\Melange\\Tests\\"]
+reason = "PHPUnit is only allowed in testing utilities and tests."

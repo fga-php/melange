@@ -1,0 +1,8 @@
+.git
+.github
+.devcontainer
+.zed
+.composer-cache
+.phpunit.cache
+var
+vendor

@@ -1,0 +1,81 @@
+{
+    "name": "fga-php/melange",
+    "description": "PDO client for Melange, the PostgreSQL-native OpenFGA-compatible authorization engine.",
+    "type": "library",
+    "license": "proprietary",
+    "keywords": [
+        "fga",
+        "authorization",
+        "openfga",
+        "zanzibar",
+        "melange",
+        "postgresql"
+    ],
+    "require": {
+        "php": "~8.5.0 || ~8.6.0",
+        "ext-pdo": "*",
+        "ext-pdo_pgsql": "*",
+        "fga-php/fga": "^0.1"
+    },
+    "require-dev": {
+        "carthage-software/mago": "1.61.0",
+        "phpunit/phpunit": "13.4.8",
+        "rector/rector": "2.9.2",
+        "symfony/process": "^7.0 || ^8.0"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../fga",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "fga-php/fga": "0.1.0"
+                }
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Fga\\Melange\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Fga\\Melange\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "fmt": "mago fmt",
+        "fmt:check": "mago fmt --check",
+        "lint": "mago lint --minimum-fail-level warning",
+        "analyze": "mago analyze --minimum-fail-level warning",
+        "guard": "mago guard",
+        "rector": "rector process --dry-run --no-progress-bar",
+        "rector:fix": "rector process --no-progress-bar",
+        "validate": "composer validate --strict",
+        "qa": [
+            "@validate",
+            "@fmt:check",
+            "@lint",
+            "@analyze",
+            "@guard",
+            "@rector",
+            "@test"
+        ]
+    },
+    "config": {
+        "allow-plugins": {
+            "carthage-software/mago": true
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

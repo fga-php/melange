@@ -1,0 +1,52 @@
+name: fga-php-melange
+
+services:
+  php:
+    image: fga-php-melange-qa:${PHP_VERSION:-8.5}-pcov${INSTALL_PCOV:-0}
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.5}
+        INSTALL_PCOV: ${INSTALL_PCOV:-0}
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    working_dir: /app
+    init: true
+    volumes:
+      - .:/app
+      - ../fga:/fga
+      - composer-cache:/tmp/composer
+    environment:
+      COMPOSER_ALLOW_SUPERUSER: "1"
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      FGA_TEST_DATABASE_URL: ${FGA_TEST_DATABASE_URL:-postgresql://laravel:secret@postgres:5432/fga_test?sslmode=disable}
+      FGA_MELANGE_BINARY: ${FGA_MELANGE_BINARY:-melange}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  dev:
+    extends: php
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.5}
+        INSTALL_PCOV: "1"
+    image: fga-php-melange-qa:${PHP_VERSION:-8.5}-pcov1
+    command: sleep infinity
+
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: fga_test
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: secret
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U laravel -d fga_test']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  composer-cache:

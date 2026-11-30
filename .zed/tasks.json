@@ -1,0 +1,74 @@
+[
+  {
+    "label": "just: install",
+    "command": "just",
+    "args": ["install"],
+    "save": "none"
+  },
+  {
+    "label": "just: quality",
+    "command": "just",
+    "args": ["quality"],
+    "save": "all"
+  },
+  {
+    "label": "just: qa (current PHP)",
+    "command": "just",
+    "args": ["qa"],
+    "save": "all"
+  },
+  {
+    "label": "just: test",
+    "command": "just",
+    "args": ["test"],
+    "save": "current"
+  },
+  {
+    "label": "just: test (prefer-lowest)",
+    "command": "just",
+    "args": ["test", "prefer-lowest"],
+    "save": "current"
+  },
+  {
+    "label": "just: test both modes",
+    "command": "just",
+    "args": ["test-modes"],
+    "save": "current"
+  },
+  {
+    "label": "PHPUnit: current file",
+    "command": "just",
+    "args": ["test-file", "$ZED_RELATIVE_FILE"],
+    "save": "current"
+  },
+  {
+    "label": "PHPUnit: current class",
+    "command": "just",
+    "args": ["test-filter", "$ZED_STEM"],
+    "save": "current"
+  },
+  {
+    "label": "just: coverage",
+    "command": "just",
+    "args": ["coverage"],
+    "save": "current"
+  },
+  {
+    "label": "just: fmt",
+    "command": "just",
+    "args": ["fmt"],
+    "save": "all"
+  },
+  {
+    "label": "just: fix",
+    "command": "just",
+    "args": ["fix"],
+    "save": "all"
+  },
+  {
+    "label": "just: validate",
+    "command": "just",
+    "args": ["validate"],
+    "save": "all"
+  }
+]
