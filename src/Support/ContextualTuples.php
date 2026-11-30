@@ -38,9 +38,10 @@ final class ContextualTuples
         }
 
         $this->validate($tuples);
-        $this->createView($tuples);
 
         try {
+            $this->createView($tuples);
+
             return $callback();
         } finally {
             $this->dropView();
@@ -83,7 +84,7 @@ final class ContextualTuples
 
         $this->queries->exec(
             sprintf(
-                'CREATE TEMP VIEW melange_tuples AS
+                'CREATE OR REPLACE TEMP VIEW melange_tuples AS
                 SELECT subject_type, subject_id, relation, object_type, object_id
                 FROM %s.melange_tuples
                 UNION ALL
