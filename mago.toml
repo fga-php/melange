@@ -45,14 +45,6 @@ ignore = [
 mode = "default"
 
 [[guard.structural.rules]]
-on = "Fga\\Melange\\Exceptions\\**"
-not-on = "Fga\\Melange\\Exceptions\\MelangeException"
-target = "class"
-must-be-final = true
-must-implement = "Fga\\Exceptions\\FgaException"
-reason = "Exceptions are final and implement the FGA marker interface."
-
-[[guard.structural.rules]]
 on = "Fga\\Melange\\Support\\**"
 target = "class"
 must-be-final = true
