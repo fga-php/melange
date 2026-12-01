@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Fga\Melange;
+namespace Melange;
 
-use Fga\Melange\Support\Identifier;
+use Melange;
 
 /**
  * Options for the Melange checker.
  */
-final readonly class MelangeConfig
+final readonly class Config
 {
     /**
      * @param string $databaseSchema schema holding the Melange functions and tuples view ('' for search_path)
@@ -22,7 +22,7 @@ final readonly class MelangeConfig
 
     public function function(string $name): string
     {
-        return Identifier::qualify($name, $this->databaseSchema);
+        return Melange\qualified_identifier($name, $this->databaseSchema);
     }
 
     public function accessibleFunction(string $type, string $relation): ?string

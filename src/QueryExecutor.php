@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Fga\Melange\Support;
+namespace Melange;
 
-use Fga\Exceptions\QueryFailed;
+use Fga;
+use Melange;
 use PDO;
 use PDOException;
 use PDOStatement;
@@ -33,7 +34,10 @@ final readonly class QueryExecutor
             $statement = $this->pdo->prepare($sql);
 
             if (!$statement instanceof PDOStatement) {
-                throw QueryFailed::for($operation, new RuntimeException('Preparing the authorization query failed.'));
+                throw Fga\QueryFailed::for(
+                    $operation,
+                    new RuntimeException('Preparing the authorization query failed.'),
+                );
             }
 
             $statement->execute($bindings);
@@ -50,7 +54,7 @@ final readonly class QueryExecutor
 
             return $rows;
         } catch (PDOException $exception) {
-            throw ExceptionMapper::map($exception, $operation);
+            throw Melange\map_exception($exception, $operation);
         }
     }
 
@@ -63,7 +67,10 @@ final readonly class QueryExecutor
         $rows = $this->select($sql, $bindings, $operation);
 
         if ($rows === []) {
-            throw QueryFailed::for($operation, new RuntimeException('The authorization function returned no rows.'));
+            throw Fga\QueryFailed::for(
+                $operation,
+                new RuntimeException('The authorization function returned no rows.'),
+            );
         }
 
         return $rows[0];
@@ -74,7 +81,7 @@ final readonly class QueryExecutor
         try {
             $this->pdo->exec($sql);
         } catch (PDOException $exception) {
-            throw ExceptionMapper::map($exception, $operation);
+            throw Melange\map_exception($exception, $operation);
         }
     }
 }

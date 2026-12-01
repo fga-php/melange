@@ -47,6 +47,7 @@ for a native database.
 - Every PHP file starts with `declare(strict_types=1);`.
 - Follow the Mago PER-CS formatter; run `just fmt`.
 - Keep the driver independent from Laravel.
+- The package is flat under `src/`; helpers are plain functions in `src/functions.php`.
 - Add integration tests for SQL behavior and unit tests for pure helpers.
 - Do not commit `composer.lock`, `vendor/`, `var/`, or `.composer-cache/`.
 

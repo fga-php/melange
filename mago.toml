@@ -28,6 +28,7 @@ assertion-style = { exclude = ["tests/"] }
 no-literal-password = { exclude = ["tests/"] }
 
 [analyzer]
+plugins = ["psl"]
 strict-list-index-checks = true
 find-unused-parameters = true
 find-unused-expressions = true
@@ -45,49 +46,60 @@ ignore = [
 mode = "default"
 
 [[guard.structural.rules]]
-on = "Fga\\Melange\\Support\\**"
+on = "Melange\\**"
 target = "class"
 must-be-final = true
-reason = "Support helpers are final and stateless."
+reason = "Melange classes are final."
 
 [[guard.structural.rules]]
-on = "Fga\\Melange\\MelangeChecker"
+on = "Melange\\Checker"
 target = "class"
-must-be-final = true
-reason = "The checker is final."
+must-be-readonly = true
+reason = "The checker is immutable; the PDO handle is a dependency."
+
+[[guard.structural.rules]]
+on = "Melange\\Config"
+target = "class"
+must-be-readonly = true
+
+[[guard.structural.rules]]
+on = "Melange\\QueryExecutor"
+target = "class"
+must-be-readonly = true
 
 [guard.perimeter]
-layering = ["Fga", "Fga\\Melange"]
+layering = ["Fga", "Melange"]
 layering-reason = "The Melange driver may depend on the core, never the reverse."
 
 [[guard.perimeter.rules]]
-namespace = "Fga\\Melange\\"
+namespace = "Melange\\"
 permit = [
     "@self",
     "@native",
     "Fga\\**",
+    "Psl\\**",
     "PDO",
     "PDOException",
     "PDOStatement",
     "PHPUnit\\**",
 ]
-reason = "The driver integrates the core contracts with PDO and PostgreSQL."
+reason = "The driver integrates the core contracts with PDO, PostgreSQL, and PSL."
 
 [[guard.perimeter.rules]]
-namespace = "Fga\\Melange\\Tests\\"
+namespace = "Melange\\Tests\\"
 permit = ["@all"]
 
 [[guard.perimeter.restrictions]]
 dependency = "Illuminate\\**"
-deny-from = ["Fga\\Melange\\"]
+deny-from = ["Melange\\"]
 reason = "The driver must not depend on Laravel."
 
 [[guard.perimeter.restrictions]]
-dependency = "Fga\\Melange\\Laravel\\**"
-deny-from = ["Fga\\Melange\\"]
+dependency = "Melange\\Laravel\\**"
+deny-from = ["Melange\\"]
 reason = "The driver must not depend on its Laravel wrapper."
 
 [[guard.perimeter.restrictions]]
 dependency = "PHPUnit\\**"
-allow-from = ["Fga\\Melange\\Testing\\", "Fga\\Melange\\Tests\\"]
-reason = "PHPUnit is only allowed in testing utilities and tests."
+allow-from = ["Melange\\Tests\\"]
+reason = "PHPUnit is only allowed in tests."

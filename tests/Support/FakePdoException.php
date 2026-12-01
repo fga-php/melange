@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Fga\Melange\Tests\Support;
+namespace Melange\Tests\Support;
 
 use PDOException;
 

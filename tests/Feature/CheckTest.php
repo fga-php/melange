@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Fga\Melange\Tests\Feature;
+namespace Melange\Tests\Feature;
 
-use Fga\Data\CheckRequest;
-use Fga\Data\ContextualTuple;
-use Fga\Data\ObjectRef;
-use Fga\Exceptions\InvalidContextualTuple;
-use Fga\Melange\Tests\TestCase;
+use Fga\CheckRequest;
+use Fga\ContextualTuple;
+use Fga\InvalidContextualTuple;
+use Fga\ObjectRef;
+use Melange\Tests\TestCase;
 
 final class CheckTest extends TestCase
 {

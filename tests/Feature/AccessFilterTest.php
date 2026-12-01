@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Fga\Melange\Tests\Feature;
+namespace Melange\Tests\Feature;
 
-use Fga\Data\AccessSet;
-use Fga\Data\ObjectRef;
-use Fga\Melange\MelangeConfig;
-use Fga\Melange\Tests\TestCase;
+use Fga\AccessSet;
+use Fga\ObjectRef;
+use Melange;
+use Melange\Tests\TestCase;
 use PDO;
 
 use function is_string;
@@ -24,7 +24,7 @@ final class AccessFilterTest extends TestCase
 
     public function testItUsesTheGeneratedPerRelationFunction(): void
     {
-        $checker = $this->makeChecker(new MelangeConfig(accessibleFunctions: [
+        $checker = $this->makeChecker(new Melange\Config(accessibleFunctions: [
             'document.can_read' => 'accessible_document_can_read',
         ]));
 
@@ -36,7 +36,7 @@ final class AccessFilterTest extends TestCase
 
     public function testItQualifiesTheFunctionsWithTheConfiguredSchema(): void
     {
-        $checker = $this->makeChecker(new MelangeConfig(databaseSchema: 'public'));
+        $checker = $this->makeChecker(new Melange\Config(databaseSchema: 'public'));
 
         $set = $checker->accessSet($this->user('alice'), 'can_read', 'document');
 

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Fga\Melange\Tests\Feature;
+namespace Melange\Tests\Feature;
 
-use Fga\Data\ObjectRef;
-use Fga\Melange\Tests\TestCase;
+use Fga\ObjectRef;
+use Melange\Tests\TestCase;
 
 final class ExplainExpandTest extends TestCase
 {

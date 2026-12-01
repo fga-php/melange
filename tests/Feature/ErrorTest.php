@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Fga\Melange\Tests\Feature;
+namespace Melange\Tests\Feature;
 
-use Fga\Data\ObjectRef;
-use Fga\Exceptions\MissingFunction;
-use Fga\Exceptions\MissingTuplesView;
-use Fga\Melange\Tests\Support\Database;
-use Fga\Melange\Tests\TestCase;
+use Fga\MissingFunction;
+use Fga\MissingTuplesView;
+use Fga\ObjectRef;
+use Melange\Tests\Support\Database;
+use Melange\Tests\TestCase;
 
 final class ErrorTest extends TestCase
 {

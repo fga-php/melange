@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Fga\Melange\Tests;
+namespace Melange\Tests;
 
-use Fga\Melange\MelangeChecker;
-use Fga\Melange\MelangeConfig;
-use Fga\Melange\Tests\Support\Database;
+use Melange;
+use Melange\Tests\Support\Database;
 use PDO;
 use PHPUnit\Framework\TestCase as BaseTestCase;
 
@@ -21,7 +20,7 @@ abstract class TestCase extends BaseTestCase
 {
     protected PDO $pdo;
 
-    protected MelangeChecker $checker;
+    protected Melange\Checker $checker;
 
     public static function setUpBeforeClass(): void
     {
@@ -43,9 +42,9 @@ abstract class TestCase extends BaseTestCase
         }
     }
 
-    protected function makeChecker(?MelangeConfig $config = null): MelangeChecker
+    protected function makeChecker(?Melange\Config $config = null): Melange\Checker
     {
-        return new MelangeChecker($this->pdo, $config ?? new MelangeConfig());
+        return new Melange\Checker($this->pdo, $config ?? new Melange\Config());
     }
 
     protected function seed(): void

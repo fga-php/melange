@@ -21,24 +21,24 @@ Requirements: PHP 8.5 or 8.6, `pdo_pgsql`, PostgreSQL 14+, and a database migrat
 ## Usage
 
 ```php
-use Fga\Data\ObjectRef;
-use Fga\Melange\MelangeChecker;
+use Fga;
+use Melange;
 
-$checker = new MelangeChecker($pdo);
+$checker = new Melange\Checker($pdo);
 
 $allowed = $checker->check(
-    ObjectRef::of('user', 'alice'),
+    Fga\ObjectRef::of('user', 'alice'),
     'can_read',
-    ObjectRef::of('document', '123'),
+    Fga\ObjectRef::of('document', '123'),
 );
 ```
 
 ### Custom database schema
 
 ```php
-use Fga\Melange\MelangeConfig;
+use Melange;
 
-$checker = new MelangeChecker($pdo, new MelangeConfig(databaseSchema: 'authz'));
+$checker = new Melange\Checker($pdo, new Melange\Config(databaseSchema: 'authz'));
 ```
 
 The schema also has to be on the connection's `search_path`, because the
@@ -47,17 +47,17 @@ generated function bodies resolve `melange_tuples` through it.
 ### Contextual tuples
 
 ```php
-use Fga\Data\ContextualTuple;
+use Fga;
 
 $allowed = $checker->check(
-    ObjectRef::of('user', 'alice'),
+    Fga\ObjectRef::of('user', 'alice'),
     'can_read',
-    ObjectRef::of('document', '123'),
+    Fga\ObjectRef::of('document', '123'),
     [
-        new ContextualTuple(
-            ObjectRef::of('user', 'alice'),
+        new Fga\ContextualTuple(
+            Fga\ObjectRef::of('user', 'alice'),
             'ip_allowed',
-            ObjectRef::of('network', 'office'),
+            Fga\ObjectRef::of('network', 'office'),
         ),
     ],
 );
@@ -65,11 +65,11 @@ $allowed = $checker->check(
 
 ### Filtering a query
 
-`MelangeChecker` implements `Fga\Contracts\AccessFilter`:
+`Melange\Checker` implements `Fga\AccessFilter`:
 
 ```php
 $set = $checker->accessSet(
-    ObjectRef::of('user', 'alice'),
+    Fga\ObjectRef::of('user', 'alice'),
     'can_read',
     'document',
 );
@@ -77,11 +77,11 @@ $set = $checker->accessSet(
 $pdo->query("SELECT * FROM documents WHERE id::text IN ({$set->sql})");
 ```
 
-Pass `accessibleFunctions` to `MelangeConfig` to use the inlined
+Pass `accessibleFunctions` to `Melange\Config` to use the inlined
 `accessible_{type}_{relation}` functions instead of `accessible_objects`:
 
 ```php
-new MelangeConfig(
+new Melange\Config(
     accessibleFunctions: [
         'document.can_read' => 'accessible_document_can_read',
     ],
@@ -90,14 +90,15 @@ new MelangeConfig(
 
 ## Errors
 
-All exceptions implement `Fga\Exceptions\FgaException`. SQLSTATE `M2002`
+All exceptions implement `Fga\FgaException`. SQLSTATE `M2002`
 (`ResolutionTooComplex`), `M2003` (`RelationNotExposed`), and `42883`
 (`MissingFunction`) map to typed exceptions.
 
 ## Testing
 
-The package's integration suite runs against PostgreSQL and installs the functions with the
-Melange CLI. The Docker image includes the pinned CLI.
+The package uses PSL JSON and Type for the wire data returned by the generated
+functions. The integration suite runs against PostgreSQL and installs the functions
+with the Melange CLI. The Docker image includes the pinned CLI.
 
 ```bash
 just docker test-all
