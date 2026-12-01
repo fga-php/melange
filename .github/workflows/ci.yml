@@ -6,7 +6,6 @@ on:
       - main
   pull_request:
   workflow_dispatch:
-    inputs:
   schedule:
     - cron: "0 6 * * 1"
 
@@ -19,7 +18,7 @@ permissions:
 
 env:
   GITHUB_TOKEN: ${{ github.token }}
-  COMPOSER_CACHE_DIR: ${{ github.workspace }}/melange/.composer-cache
+  COMPOSER_CACHE_DIR: ${{ github.workspace }}/.composer-cache
   FGA_TEST_DATABASE_URL: postgresql://laravel:secret@127.0.0.1:5432/fga_test
   FGA_MELANGE_BINARY: melange
 
@@ -37,10 +36,8 @@ jobs:
           - guard
           - rector
     steps:
-      - name: Checkout FGA Melange
+      - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          path: melange
       - uses: extractions/setup-just@v3
         with:
           just-version: 1.59.0
@@ -53,12 +50,11 @@ jobs:
           tools: composer:v2
       - uses: actions/cache@v4
         with:
-          path: melange/.composer-cache
-          key: composer-${{ runner.os }}-php8.5-${{ hashFiles('melange/composer.json') }}
+          path: .composer-cache
+          key: composer-${{ runner.os }}-php8.5-${{ hashFiles('composer.json') }}
           restore-keys: |
             composer-${{ runner.os }}-php8.5-
       - run: just ${{ matrix.check }}
-        working-directory: melange
 
   test:
     name: Test (PHP ${{ matrix.php }}, ${{ matrix.deps }})
@@ -87,10 +83,8 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - name: Checkout FGA Melange
+      - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          path: melange
       - uses: extractions/setup-just@v3
         with:
           just-version: 1.59.0
@@ -110,15 +104,13 @@ jobs:
           tools: composer:v2
       - uses: actions/cache@v4
         with:
-          path: melange/.composer-cache
-          key: composer-${{ runner.os }}-php${{ matrix.php }}-${{ hashFiles('melange/composer.json') }}
+          path: .composer-cache
+          key: composer-${{ runner.os }}-php${{ matrix.php }}-${{ hashFiles('composer.json') }}
           restore-keys: |
             composer-${{ runner.os }}-php${{ matrix.php }}-
       - run: just test ${{ matrix.deps }}
-        working-directory: melange
       - name: Record resolved dependencies
         if: always()
-        working-directory: melange
         run: |
           {
             echo '```'
@@ -130,10 +122,8 @@ jobs:
     name: Composer validate
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout FGA Melange
+      - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          path: melange
       - uses: extractions/setup-just@v3
         with:
           just-version: 1.59.0
@@ -143,7 +133,6 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: just validate
-        working-directory: melange
 
   coverage:
     name: Coverage (PHP 8.5)
@@ -163,10 +152,8 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - name: Checkout FGA Melange
+      - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          path: melange
       - uses: extractions/setup-just@v3
         with:
           just-version: 1.59.0
@@ -186,12 +173,11 @@ jobs:
           tools: composer:v2
       - uses: actions/cache@v4
         with:
-          path: melange/.composer-cache
-          key: composer-${{ runner.os }}-php8.5-${{ hashFiles('melange/composer.json') }}
+          path: .composer-cache
+          key: composer-${{ runner.os }}-php8.5-${{ hashFiles('composer.json') }}
           restore-keys: |
             composer-${{ runner.os }}-php8.5-
       - run: just coverage
-        working-directory: melange
 
   justfile:
     name: Justfile
