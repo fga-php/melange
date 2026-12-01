@@ -106,4 +106,4 @@ just docker test-all
 
 ## License
 
-Proprietary. All rights reserved. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

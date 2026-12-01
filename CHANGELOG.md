@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Relicensed the package under the MIT License.
 - Renamed the driver namespace from `Fga\Melange` to `Melange` and the main
   classes to `Melange\Checker` and `Melange\Config`.
 - Flattened `src/` and replaced static support helpers with Composer-loaded

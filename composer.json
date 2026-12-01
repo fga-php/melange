@@ -2,7 +2,7 @@
     "name": "fga-php/melange",
     "description": "PDO client for Melange, the PostgreSQL-native OpenFGA-compatible authorization engine.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "keywords": [
         "fga",
         "authorization",
