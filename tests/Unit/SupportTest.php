@@ -43,7 +43,7 @@ final class SupportTest extends TestCase
         self::assertSame('{}', Melange\postgres_array([]));
     }
 
-    public function testMelangeConfigResolvesFunctions(): void
+    public function testConfigResolvesFunctions(): void
     {
         $config = new Melange\Config(databaseSchema: 'authz', accessibleFunctions: [
             'document.can_read' => 'accessible_document_can_read',
