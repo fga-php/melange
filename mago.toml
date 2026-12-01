@@ -2,7 +2,7 @@ php-version = "8.5"
 
 [source]
 paths = ["src", "tests"]
-includes = ["vendor", "../fga/src"]
+includes = ["vendor"]
 excludes = ["var", ".composer-cache"]
 
 [formatter]

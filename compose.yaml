@@ -14,7 +14,6 @@ services:
     init: true
     volumes:
       - .:/app
-      - ../fga:/fga
       - composer-cache:/tmp/composer
     environment:
       COMPOSER_ALLOW_SUPERUSER: "1"

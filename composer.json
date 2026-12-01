@@ -14,7 +14,7 @@
     "require": {
         "ext-pdo": "*",
         "ext-pdo_pgsql": "*",
-        "fga-php/fga": "^0.1",
+        "fga-php/fga": "^0.1.1",
         "php": "~8.5.0 || ~8.6.0",
         "php-standard-library/json": "^6.4",
         "php-standard-library/type": "^6.4"
@@ -25,18 +25,6 @@
         "rector/rector": "2.9.2",
         "symfony/process": "^7.0 || ^8.0"
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../fga",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "fga-php/fga": "0.1.0"
-                }
-            }
-        }
-    ],
     "autoload": {
         "psr-4": {
             "Melange\\": "src/"

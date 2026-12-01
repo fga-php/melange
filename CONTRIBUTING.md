@@ -13,7 +13,6 @@ Both PHP versions are supported. Quality checks run on PHP 8.5.
 ## Setup
 
 ```bash
-git clone https://github.com/fga-php/fga.git ../fga
 git clone https://github.com/fga-php/melange.git
 cd melange
 just install
