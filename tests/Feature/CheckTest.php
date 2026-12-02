@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Melange\Tests\Feature;
 
-use Fga\CheckRequest;
-use Fga\ContextualTuple;
-use Fga\InvalidContextualTuple;
-use Fga\ObjectRef;
+use Fga;
+use Fga\Exception\InvalidContextualTuple;
+use Fga\ObjectRef\ObjectRef;
 use Melange\Tests\TestCase;
 
 final class CheckTest extends TestCase
@@ -44,15 +43,15 @@ final class CheckTest extends TestCase
 
     public function testAnUnknownObjectTypeIsDeniedWithoutAnError(): void
     {
-        self::assertFalse($this->checker->check($this->user('alice'), 'can_read', ObjectRef::of('unknown', '1')));
+        self::assertFalse($this->checker->check($this->user('alice'), 'can_read', Fga\ObjectRef\of('unknown', '1')));
     }
 
     public function testItChecksBulkRequestsInOneCall(): void
     {
         $results = $this->checker->checkBulk([
-            new CheckRequest($this->user('carol'), 'can_read', $this->document('d2')),
-            new CheckRequest($this->user('alice'), 'can_write', $this->document('d1')),
-            new CheckRequest($this->user('bob'), 'can_write', $this->document('d1')),
+            Fga\Check\request($this->user('carol'), 'can_read', $this->document('d2')),
+            Fga\Check\request($this->user('alice'), 'can_write', $this->document('d1')),
+            Fga\Check\request($this->user('bob'), 'can_write', $this->document('d1')),
         ]);
 
         self::assertSame([true, false, true], $results);
@@ -66,7 +65,7 @@ final class CheckTest extends TestCase
         self::assertFalse($this->checker->check($alice, 'can_read', $document));
 
         $allowed = $this->checker->check($alice, 'can_read', $document, [
-            new ContextualTuple($alice, 'editor', $document),
+            Fga\Check\contextual_tuple($alice, 'editor', $document),
         ]);
 
         self::assertTrue($allowed);
@@ -79,7 +78,7 @@ final class CheckTest extends TestCase
         $document = $this->document('d2');
 
         $result = $this->checker->listObjects($alice, 'can_read', 'document', null, [
-            new ContextualTuple($alice, 'editor', $document),
+            Fga\Check\contextual_tuple($alice, 'editor', $document),
         ]);
 
         self::assertContains('d2', $result->ids);
@@ -90,7 +89,7 @@ final class CheckTest extends TestCase
         $this->expectException(InvalidContextualTuple::class);
 
         (void) $this->checker->check($this->user('alice'), 'can_read', $this->document('d2'), [
-            new ContextualTuple(ObjectRef::of('team', 'eng#'), 'member', ObjectRef::of('user', 'alice')),
+            Fga\Check\contextual_tuple(Fga\ObjectRef\of('team', 'eng#'), 'member', Fga\ObjectRef\of('user', 'alice')),
         ]);
     }
 
@@ -113,11 +112,11 @@ final class CheckTest extends TestCase
 
     private function user(string $id): ObjectRef
     {
-        return ObjectRef::of('user', $id);
+        return Fga\ObjectRef\of('user', $id);
     }
 
     private function document(string $id): ObjectRef
     {
-        return ObjectRef::of('document', $id);
+        return Fga\ObjectRef\of('document', $id);
     }
 }

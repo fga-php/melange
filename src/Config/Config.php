@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Melange;
-
-use Melange;
+namespace Melange\Config;
 
 /**
  * Options for the Melange checker.
+ *
+ * @api
  */
 final readonly class Config
 {
@@ -19,14 +19,4 @@ final readonly class Config
         public string $databaseSchema = '',
         public array $accessibleFunctions = [],
     ) {}
-
-    public function function(string $name): string
-    {
-        return Melange\qualified_identifier($name, $this->databaseSchema);
-    }
-
-    public function accessibleFunction(string $type, string $relation): ?string
-    {
-        return $this->accessibleFunctions[$type . '.' . $relation] ?? null;
-    }
 }

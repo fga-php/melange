@@ -42,9 +42,9 @@ abstract class TestCase extends BaseTestCase
         }
     }
 
-    protected function makeChecker(?Melange\Config $config = null): Melange\Checker
+    protected function makeChecker(?Melange\Config\Config $config = null): Melange\Checker
     {
-        return new Melange\Checker($this->pdo, $config ?? new Melange\Config());
+        return new Melange\Checker($this->pdo, $config ?? Melange\Config\of());
     }
 
     protected function seed(): void

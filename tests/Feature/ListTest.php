@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Melange\Tests\Feature;
 
-use Fga\ObjectRef;
-use Fga\Page;
+use Fga;
+use Fga\ObjectRef\ObjectRef;
+use Fga\Page\Page;
 use Melange\Tests\TestCase;
 
 final class ListTest extends TestCase
@@ -52,11 +53,11 @@ final class ListTest extends TestCase
 
     private function user(string $id): ObjectRef
     {
-        return ObjectRef::of('user', $id);
+        return Fga\ObjectRef\of('user', $id);
     }
 
     private function document(string $id): ObjectRef
     {
-        return ObjectRef::of('document', $id);
+        return Fga\ObjectRef\of('document', $id);
     }
 }

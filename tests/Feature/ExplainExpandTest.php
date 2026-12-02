@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Melange\Tests\Feature;
 
-use Fga\ObjectRef;
+use Fga;
+use Fga\ObjectRef\ObjectRef;
 use Melange\Tests\TestCase;
 
 final class ExplainExpandTest extends TestCase
@@ -33,7 +34,7 @@ final class ExplainExpandTest extends TestCase
     {
         $tree = $this->checker->expand($this->document('d2'), 'editor');
 
-        self::assertSame(['user:carol'], $tree->flattenUsers());
+        self::assertSame(['user:carol'], Fga\UsersetTree\flatten_users($tree));
     }
 
     public function testItExpandsAComputedRelationWithoutChasingPointers(): void
@@ -42,7 +43,7 @@ final class ExplainExpandTest extends TestCase
 
         self::assertNotNull($tree->root);
         self::assertNotNull($tree->root->union);
-        self::assertSame([], $tree->flattenUsers());
+        self::assertSame([], Fga\UsersetTree\flatten_users($tree));
     }
 
     public function testItCapsLeafUsers(): void
@@ -57,11 +58,11 @@ final class ExplainExpandTest extends TestCase
 
     private function user(string $id): ObjectRef
     {
-        return ObjectRef::of('user', $id);
+        return Fga\ObjectRef\of('user', $id);
     }
 
     private function document(string $id): ObjectRef
     {
-        return ObjectRef::of('document', $id);
+        return Fga\ObjectRef\of('document', $id);
     }
 }

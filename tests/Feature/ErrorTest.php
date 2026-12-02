@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Melange\Tests\Feature;
 
-use Fga\MissingFunction;
-use Fga\MissingTuplesView;
-use Fga\ObjectRef;
+use Fga;
+use Fga\Exception\MissingFunction;
+use Fga\Exception\MissingTuplesView;
+use Fga\ObjectRef\ObjectRef;
 use Melange\Tests\Support\Database;
 use Melange\Tests\TestCase;
 
@@ -37,11 +38,11 @@ final class ErrorTest extends TestCase
 
     private function user(string $id): ObjectRef
     {
-        return ObjectRef::of('user', $id);
+        return Fga\ObjectRef\of('user', $id);
     }
 
     private function document(string $id): ObjectRef
     {
-        return ObjectRef::of('document', $id);
+        return Fga\ObjectRef\of('document', $id);
     }
 }

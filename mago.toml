@@ -58,12 +58,12 @@ must-be-readonly = true
 reason = "The checker is immutable; the PDO handle is a dependency."
 
 [[guard.structural.rules]]
-on = "Melange\\Config"
+on = "Melange\\Config\\Config"
 target = "class"
 must-be-readonly = true
 
 [[guard.structural.rules]]
-on = "Melange\\QueryExecutor"
+on = "Melange\\Internal\\QueryExecutor"
 target = "class"
 must-be-readonly = true
 

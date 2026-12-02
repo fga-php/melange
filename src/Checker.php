@@ -6,8 +6,16 @@ namespace Melange;
 
 use Closure;
 use Fga;
+use Fga\Access\AccessSet;
+use Fga\Check\CheckRequest;
+use Fga\Check\ContextualTuple;
+use Fga\ListResult\ListResult;
+use Fga\ObjectRef\ObjectRef;
+use Fga\Page\Page;
+use Fga\Trace\Trace;
+use Fga\UsersetTree\UsersetTree;
 use InvalidArgumentException;
-use Melange;
+use Melange\Internal\Sql;
 use NoDiscard;
 use Override;
 use PDO;
@@ -21,29 +29,27 @@ use function sprintf;
  *
  * Use the same PDO instance as the application's current transaction to make
  * checks see uncommitted rows.
+ *
+ * @api
  */
 final readonly class Checker implements Fga\Checker, Fga\AccessFilter
 {
-    private QueryExecutor $queries;
+    private Internal\QueryExecutor $queries;
 
-    private ContextualTuples $contextualTuples;
+    private Internal\ContextualTuples $contextualTuples;
 
     public function __construct(
         PDO $pdo,
-        private Config $config = new Config(),
+        private Config\Config $config = new Config\Config(),
     ) {
-        $this->queries = new QueryExecutor($pdo);
-        $this->contextualTuples = new ContextualTuples($this->queries, $config->databaseSchema);
+        $this->queries = new Internal\QueryExecutor($pdo);
+        $this->contextualTuples = new Internal\ContextualTuples($this->queries, $config->databaseSchema);
     }
 
     #[NoDiscard]
     #[Override]
-    public function check(
-        Fga\ObjectRef $subject,
-        string $relation,
-        Fga\ObjectRef $object,
-        array $contextualTuples = [],
-    ): bool {
+    public function check(ObjectRef $subject, string $relation, ObjectRef $object, array $contextualTuples = []): bool
+    {
         if ($contextualTuples === []) {
             return $this->checkWithoutContext($subject, $relation, $object);
         }
@@ -72,17 +78,17 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
 
     #[Override]
     public function listObjects(
-        Fga\ObjectRef $subject,
+        ObjectRef $subject,
         string $relation,
         string $objectType,
-        ?Fga\Page $page = null,
+        ?Page $page = null,
         array $contextualTuples = [],
-    ): Fga\ListResult {
+    ): ListResult {
         if ($contextualTuples === []) {
             return $this->listObjectsWithoutContext($subject, $relation, $objectType, $page);
         }
 
-        return $this->withContextualTuples($contextualTuples, fn(): Fga\ListResult => $this->listObjectsWithoutContext(
+        return $this->withContextualTuples($contextualTuples, fn(): ListResult => $this->listObjectsWithoutContext(
             $subject,
             $relation,
             $objectType,
@@ -92,17 +98,17 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
 
     #[Override]
     public function listSubjects(
-        Fga\ObjectRef $object,
+        ObjectRef $object,
         string $relation,
         string $subjectType,
-        ?Fga\Page $page = null,
+        ?Page $page = null,
         array $contextualTuples = [],
-    ): Fga\ListResult {
+    ): ListResult {
         if ($contextualTuples === []) {
             return $this->listSubjectsWithoutContext($object, $relation, $subjectType, $page);
         }
 
-        return $this->withContextualTuples($contextualTuples, fn(): Fga\ListResult => $this->listSubjectsWithoutContext(
+        return $this->withContextualTuples($contextualTuples, fn(): ListResult => $this->listSubjectsWithoutContext(
             $object,
             $relation,
             $subjectType,
@@ -111,45 +117,44 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
     }
 
     #[Override]
-    public function explain(
-        Fga\ObjectRef $subject,
-        string $relation,
-        Fga\ObjectRef $object,
-        ?int $maxNodes = null,
-    ): Fga\Trace {
+    public function explain(ObjectRef $subject, string $relation, ObjectRef $object, ?int $maxNodes = null): Trace
+    {
         $row = $this->queries->fetchOne(
-            sprintf('SELECT %s(?, ?, ?, ?, ?, ?)::text AS trace', $this->config->function('explain_permission')),
+            sprintf('SELECT %s(?, ?, ?, ?, ?, ?)::text AS trace', Config\function_name(
+                $this->config,
+                'explain_permission',
+            )),
             [$subject->type, $subject->id, $relation, $object->type, $object->id, $maxNodes],
             'explain_permission',
         );
 
-        return Melange\decode_trace($row['trace'] ?? null, 'explain_permission');
+        return Internal\decode_trace($row['trace'] ?? null, 'explain_permission');
     }
 
     #[Override]
     public function expand(
-        Fga\ObjectRef $object,
+        ObjectRef $object,
         string $relation,
         ?string $subjectType = null,
         ?int $maxLeaf = null,
-    ): Fga\UsersetTree {
+    ): UsersetTree {
         $row = $this->queries->fetchOne(
-            sprintf('SELECT %s(?, ?, ?, ?, ?)::text AS tree', $this->config->function('expand_permission')),
+            sprintf('SELECT %s(?, ?, ?, ?, ?)::text AS tree', Config\function_name($this->config, 'expand_permission')),
             [$object->type, $object->id, $relation, $subjectType, $maxLeaf],
             'expand_permission',
         );
 
-        return Melange\decode_userset_tree($row['tree'] ?? null, 'expand_permission');
+        return Internal\decode_userset_tree($row['tree'] ?? null, 'expand_permission');
     }
 
     #[Override]
-    public function accessSet(Fga\ObjectRef $subject, string $relation, string $objectType): Fga\AccessSet
+    public function accessSet(ObjectRef $subject, string $relation, string $objectType): AccessSet
     {
-        $function = $this->config->accessibleFunction($objectType, $relation);
+        $function = Config\accessible_function($this->config, $objectType, $relation);
 
         if ($function !== null) {
-            return new Fga\AccessSet(
-                sprintf('SELECT object_id FROM %s(?, ?)', Melange\qualified_identifier(
+            return new AccessSet(
+                sprintf('SELECT object_id FROM %s(?, ?)', Sql\qualified_identifier(
                     $function,
                     $this->config->databaseSchema,
                 )),
@@ -157,16 +162,16 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
             );
         }
 
-        return new Fga\AccessSet(
-            sprintf('SELECT object_id FROM %s(?, ?, ?, ?)', $this->config->function('accessible_objects')),
+        return new AccessSet(
+            sprintf('SELECT object_id FROM %s(?, ?, ?, ?)', Config\function_name($this->config, 'accessible_objects')),
             [$subject->type, $subject->id, $relation, $objectType],
         );
     }
 
-    private function checkWithoutContext(Fga\ObjectRef $subject, string $relation, Fga\ObjectRef $object): bool
+    private function checkWithoutContext(ObjectRef $subject, string $relation, ObjectRef $object): bool
     {
         $row = $this->queries->fetchOne(
-            sprintf('SELECT %s(?, ?, ?, ?, ?) AS allowed', $this->config->function('check_permission')),
+            sprintf('SELECT %s(?, ?, ?, ?, ?) AS allowed', Config\function_name($this->config, 'check_permission')),
             [$subject->type, $subject->id, $relation, $object->type, $object->id],
             'check_permission',
         );
@@ -175,7 +180,7 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
     }
 
     /**
-     * @param list<Fga\CheckRequest> $requests
+     * @param list<CheckRequest> $requests
      * @return array<int, bool>
      */
     private function checkBulkWithoutContext(array $requests): array
@@ -187,7 +192,7 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
         $objectIds = [];
 
         foreach ($requests as $index => $request) {
-            if (!$request instanceof Fga\CheckRequest) {
+            if (!$request instanceof CheckRequest) {
                 throw new InvalidArgumentException(sprintf('Bulk check request %d must be a CheckRequest.', $index));
             }
 
@@ -199,16 +204,16 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
         }
 
         $rows = $this->queries->select(
-            sprintf(
-                'SELECT idx, allowed FROM %s(?::text[], ?::text[], ?::text[], ?::text[], ?::text[]) ORDER BY idx',
-                $this->config->function('check_permission_bulk'),
-            ),
+            sprintf('SELECT idx, allowed FROM %s(?::text[], ?::text[], ?::text[], ?::text[], ?::text[]) ORDER BY idx', Config\function_name(
+                $this->config,
+                'check_permission_bulk',
+            )),
             [
-                Melange\postgres_array($subjectTypes),
-                Melange\postgres_array($subjectIds),
-                Melange\postgres_array($relations),
-                Melange\postgres_array($objectTypes),
-                Melange\postgres_array($objectIds),
+                Sql\postgres_array($subjectTypes),
+                Sql\postgres_array($subjectIds),
+                Sql\postgres_array($relations),
+                Sql\postgres_array($objectTypes),
+                Sql\postgres_array($objectIds),
             ],
             'check_permission_bulk',
         );
@@ -223,44 +228,44 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
     }
 
     private function listObjectsWithoutContext(
-        Fga\ObjectRef $subject,
+        ObjectRef $subject,
         string $relation,
         string $objectType,
-        ?Fga\Page $page,
-    ): Fga\ListResult {
+        ?Page $page,
+    ): ListResult {
         $rows = $this->queries->select(
-            sprintf(
-                'SELECT object_id, next_cursor FROM %s(?, ?, ?, ?, ?, ?)',
-                $this->config->function('list_accessible_objects'),
-            ),
+            sprintf('SELECT object_id, next_cursor FROM %s(?, ?, ?, ?, ?, ?)', Config\function_name(
+                $this->config,
+                'list_accessible_objects',
+            )),
             [$subject->type, $subject->id, $relation, $objectType, $page?->limit, $page?->after],
             'list_accessible_objects',
         );
 
-        return Melange\list_result($rows, 'object_id');
+        return Internal\list_result($rows, 'object_id');
     }
 
     private function listSubjectsWithoutContext(
-        Fga\ObjectRef $object,
+        ObjectRef $object,
         string $relation,
         string $subjectType,
-        ?Fga\Page $page,
-    ): Fga\ListResult {
+        ?Page $page,
+    ): ListResult {
         $rows = $this->queries->select(
-            sprintf(
-                'SELECT subject_id, next_cursor FROM %s(?, ?, ?, ?, ?, ?)',
-                $this->config->function('list_accessible_subjects'),
-            ),
+            sprintf('SELECT subject_id, next_cursor FROM %s(?, ?, ?, ?, ?, ?)', Config\function_name(
+                $this->config,
+                'list_accessible_subjects',
+            )),
             [$object->type, $object->id, $relation, $subjectType, $page?->limit, $page?->after],
             'list_accessible_subjects',
         );
 
-        return Melange\list_result($rows, 'subject_id');
+        return Internal\list_result($rows, 'subject_id');
     }
 
     /**
      * @template T
-     * @param list<Fga\ContextualTuple> $tuples
+     * @param list<ContextualTuple> $tuples
      * @param Closure(): T $callback
      * @return T
      */

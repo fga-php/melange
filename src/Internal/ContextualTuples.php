@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Melange;
+namespace Melange\Internal;
 
 use Closure;
 use Fga;
+use Fga\Check\ContextualTuple;
+use Fga\Exception\InvalidContextualTuple;
+use Fga\Exception\MissingTuplesView;
+use Fga\Exception\UnsupportedOperation;
 use Melange;
 
 use function implode;
@@ -13,6 +17,8 @@ use function sprintf;
 
 /**
  * Manage the temporary melange_tuples view used for contextual tuples.
+ *
+ * @internal
  */
 final class ContextualTuples
 {
@@ -25,17 +31,14 @@ final class ContextualTuples
 
     /**
      * @template T
-     * @param list<Fga\ContextualTuple> $tuples
+     * @param list<ContextualTuple> $tuples
      * @param Closure(): T $callback
      * @return T
      */
     public function run(array $tuples, Closure $callback): mixed
     {
         if ($this->active) {
-            throw Fga\UnsupportedOperation::create(
-                'Contextual tuples',
-                'nested contextual tuple calls are not supported.',
-            );
+            throw UnsupportedOperation::create('Contextual tuples', 'nested contextual tuple calls are not supported.');
         }
 
         $this->validate($tuples);
@@ -50,23 +53,23 @@ final class ContextualTuples
     }
 
     /**
-     * @param list<Fga\ContextualTuple> $tuples
+     * @param list<ContextualTuple> $tuples
      */
     private function validate(array $tuples): void
     {
         foreach ($tuples as $index => $tuple) {
-            if (!$tuple instanceof Fga\ContextualTuple) {
-                throw Fga\InvalidContextualTuple::atIndex($index, 'expected a ContextualTuple.');
+            if (!$tuple instanceof ContextualTuple) {
+                throw InvalidContextualTuple::atIndex($index, 'expected a ContextualTuple.');
             }
 
-            if ($tuple->subject->usersetRelation() === '') {
-                throw Fga\InvalidContextualTuple::atIndex($index, 'the userset subject relation is missing.');
+            if (Fga\ObjectRef\userset_relation($tuple->subject) === '') {
+                throw InvalidContextualTuple::atIndex($index, 'the userset subject relation is missing.');
             }
         }
     }
 
     /**
-     * @param list<Fga\ContextualTuple> $tuples
+     * @param list<ContextualTuple> $tuples
      */
     private function createView(array $tuples): void
     {
@@ -75,11 +78,11 @@ final class ContextualTuples
         foreach ($tuples as $tuple) {
             $values[] = sprintf(
                 '(%s::text, %s::text, %s::text, %s::text, %s::text)',
-                Melange\quoted_literal($tuple->subject->type),
-                Melange\quoted_literal($tuple->subject->id),
-                Melange\quoted_literal($tuple->relation),
-                Melange\quoted_literal($tuple->object->type),
-                Melange\quoted_literal($tuple->object->id),
+                Melange\Internal\Sql\quoted_literal($tuple->subject->type),
+                Melange\Internal\Sql\quoted_literal($tuple->subject->id),
+                Melange\Internal\Sql\quoted_literal($tuple->relation),
+                Melange\Internal\Sql\quoted_literal($tuple->object->type),
+                Melange\Internal\Sql\quoted_literal($tuple->object->id),
             );
         }
 
@@ -91,7 +94,7 @@ final class ContextualTuples
                 UNION ALL
                 SELECT subject_type, subject_id, relation, object_type, object_id
                 FROM (VALUES %s) AS ctx(subject_type, subject_id, relation, object_type, object_id)',
-                Melange\quoted_identifier($this->schema()),
+                Melange\Internal\Sql\quoted_identifier($this->schema()),
                 implode(', ', $values),
             ),
             'contextual_tuples',
@@ -127,7 +130,7 @@ final class ContextualTuples
             LIMIT 1', [], 'lookup_tuples_schema');
 
         if ($rows === []) {
-            throw Fga\MissingTuplesView::create();
+            throw MissingTuplesView::create();
         }
 
         return (string) ($rows[0]['schema'] ?? '');

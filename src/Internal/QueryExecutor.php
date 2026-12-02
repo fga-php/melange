@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Melange;
+namespace Melange\Internal;
 
-use Fga;
-use Melange;
+use Fga\Exception\QueryFailed;
 use PDO;
 use PDOException;
 use PDOStatement;
@@ -15,6 +14,8 @@ use function is_array;
 
 /**
  * Run prepared queries and normalize their results.
+ *
+ * @internal
  */
 final readonly class QueryExecutor
 {
@@ -34,10 +35,7 @@ final readonly class QueryExecutor
             $statement = $this->pdo->prepare($sql);
 
             if (!$statement instanceof PDOStatement) {
-                throw Fga\QueryFailed::for(
-                    $operation,
-                    new RuntimeException('Preparing the authorization query failed.'),
-                );
+                throw QueryFailed::for($operation, new RuntimeException('Preparing the authorization query failed.'));
             }
 
             $statement->execute($bindings);
@@ -54,7 +52,7 @@ final readonly class QueryExecutor
 
             return $rows;
         } catch (PDOException $exception) {
-            throw Melange\map_exception($exception, $operation);
+            throw namespace\map_exception($exception, $operation);
         }
     }
 
@@ -67,10 +65,7 @@ final readonly class QueryExecutor
         $rows = $this->select($sql, $bindings, $operation);
 
         if ($rows === []) {
-            throw Fga\QueryFailed::for(
-                $operation,
-                new RuntimeException('The authorization function returned no rows.'),
-            );
+            throw QueryFailed::for($operation, new RuntimeException('The authorization function returned no rows.'));
         }
 
         return $rows[0];
@@ -81,7 +76,7 @@ final readonly class QueryExecutor
         try {
             $this->pdo->exec($sql);
         } catch (PDOException $exception) {
-            throw Melange\map_exception($exception, $operation);
+            throw namespace\map_exception($exception, $operation);
         }
     }
 }
