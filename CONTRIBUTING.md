@@ -46,7 +46,23 @@ for a native database.
 - Every PHP file starts with `declare(strict_types=1);`.
 - Follow the Mago PER-CS formatter; run `just fmt`.
 - Keep the driver independent from Laravel.
-- The package is flat under `src/`; helpers are plain functions in `src/functions.php`.
+- Use PSL-style modules: each concept lives in its own namespace with a
+  `functions.php` file. Functions are loaded by `src/bootstrap.php`.
+- Keep the public service at the root (`Melange\Checker`). Put configuration,
+  SQL helpers, query execution, and wire decoding in their modules under
+  `Melange\Config` and `Melange\Internal`.
+- Use functions for stateless constructors, parsers, predicates, and
+  transformers. Keep methods for stateful services and interface contracts.
+- Public module functions use `snake_case`; classes use `PascalCase`; methods
+  use `camelCase`.
+- Omit the module name from function names when the namespace already provides
+  it. Keep type qualifiers when several types share a module.
+- Annotate public API with `@api` and implementation details with `@internal`.
+- Use `namespace\func()` for same-module calls and namespace imports such as
+  `Config\function_name()` for sibling modules.
+- Functional factories require public constructors. Put validation in the
+  constructor, not in a private factory.
+- Tests mirror the module layout under `tests/Unit`.
 - Prefer PHP 8.4/8.5 idioms: `new Foo()->bar()`, `#[\Override]`,
   `#[\NoDiscard]` on important results, native `array_*` helpers, and `|>`
   only when it clarifies a chain.

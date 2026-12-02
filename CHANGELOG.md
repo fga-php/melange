@@ -4,18 +4,49 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Changed
 
-- Relicensed the package under the MIT License.
-- Adopted PHP 8.5 idioms: `#[\Override]`, `#[\NoDiscard]` on checker results,
-  `array_find_key()` / `array_map()`, `array_last()`, and pipe expressions
-  for JSON decoding.
-- Install `fga-php/fga` `^0.1.1` from Packagist instead of a local path repository.
-- Renamed the driver namespace from `Fga\Melange` to `Melange` and the main
-  classes to `Melange\Checker` and `Melange\Config`.
-- Flattened `src/` and replaced static support helpers with Composer-loaded
-  functions in `src/functions.php`.
-- Adopted PSL JSON and Type for the JSONB returned by the generated functions.
+- Consume `fga-php/fga` `^0.2.0` and its PSL-style module API.
+- Reorganized the driver into PSL-style modules:
+  - `Melange\Config\Config` and `Melange\Config\of()`.
+  - `Melange\Internal\QueryExecutor` and `Melange\Internal\ContextualTuples`.
+  - `Melange\Internal\Sql` for identifier, literal, and array helpers.
+  - `Melange\Internal` for JSON decoding, list results, and SQLSTATE mapping.
+- Added `src/bootstrap.php` and Composer `files` autoloading for module functions.
+- Kept `Melange\Checker` as the root service class.
+
+### Breaking
+
+The public API is a clean break. There are no aliases or method shims.
+
+| Before | After |
+|---|---|
+| `Melange\Config` | `Melange\Config\Config` |
+| `new Config(...)` | `Melange\Config\of(...)` |
+| `Config::function()` | `Melange\Config\function_name()` |
+| `Config::accessibleFunction()` | `Melange\Config\accessible_function()` |
+| `Melange\QueryExecutor` | `Melange\Internal\QueryExecutor` |
+| `Melange\ContextualTuples` | `Melange\Internal\ContextualTuples` |
+| `Melange\quoted_identifier()` | `Melange\Internal\Sql\quoted_identifier()` |
+| `Melange\qualified_identifier()` | `Melange\Internal\Sql\qualified_identifier()` |
+| `Melange\quoted_literal()` | `Melange\Internal\Sql\quoted_literal()` |
+| `Melange\postgres_array()` | `Melange\Internal\Sql\postgres_array()` |
+| `Melange\decode_json()` | `Melange\Internal\decode_json()` |
+| `Melange\decode_trace()` | `Melange\Internal\decode_trace()` |
+| `Melange\decode_userset_tree()` | `Melange\Internal\decode_userset_tree()` |
+| `Melange\list_result()` | `Melange\Internal\list_result()` |
+| `Melange\sql_state()` | `Melange\Internal\sql_state()` |
+| `Melange\map_exception()` | `Melange\Internal\map_exception()` |
+| `Fga\ObjectRef` | `Fga\ObjectRef\ObjectRef` |
+| `Fga\ObjectRef::of()` | `Fga\ObjectRef\of()` |
+| `Fga\ContextualTuple` | `Fga\Check\ContextualTuple` |
+| `new ContextualTuple(...)` | `Fga\Check\contextual_tuple(...)` |
+| `Fga\CheckRequest` | `Fga\Check\CheckRequest` |
+| `new CheckRequest(...)` | `Fga\Check\request(...)` |
+| `Fga\AccessFilter` | stays `Fga\AccessFilter` |
+| `Fga\Checker` | stays `Fga\Checker` |
 
 ## [0.1.0] - 2026-11-30
 

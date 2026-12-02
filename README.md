@@ -27,10 +27,17 @@ use Melange;
 $checker = new Melange\Checker($pdo);
 
 $allowed = $checker->check(
-    Fga\ObjectRef::of('user', 'alice'),
+    Fga\ObjectRef\of('user', 'alice'),
     'can_read',
-    Fga\ObjectRef::of('document', '123'),
+    Fga\ObjectRef\of('document', '123'),
 );
+```
+
+Object references can also be parsed from the wire format:
+
+```php
+Fga\ObjectRef\parse('user:alice');
+Fga\ObjectRef\parse('document:123');
 ```
 
 ### Custom database schema
@@ -38,7 +45,7 @@ $allowed = $checker->check(
 ```php
 use Melange;
 
-$checker = new Melange\Checker($pdo, new Melange\Config(databaseSchema: 'authz'));
+$checker = new Melange\Checker($pdo, Melange\Config\of(databaseSchema: 'authz'));
 ```
 
 The schema also has to be on the connection's `search_path`, because the
@@ -50,14 +57,14 @@ generated function bodies resolve `melange_tuples` through it.
 use Fga;
 
 $allowed = $checker->check(
-    Fga\ObjectRef::of('user', 'alice'),
+    Fga\ObjectRef\of('user', 'alice'),
     'can_read',
-    Fga\ObjectRef::of('document', '123'),
+    Fga\ObjectRef\of('document', '123'),
     [
-        new Fga\ContextualTuple(
-            Fga\ObjectRef::of('user', 'alice'),
+        Fga\Check\contextual_tuple(
+            Fga\ObjectRef\of('user', 'alice'),
             'ip_allowed',
-            Fga\ObjectRef::of('network', 'office'),
+            Fga\ObjectRef\of('network', 'office'),
         ),
     ],
 );
@@ -69,7 +76,7 @@ $allowed = $checker->check(
 
 ```php
 $set = $checker->accessSet(
-    Fga\ObjectRef::of('user', 'alice'),
+    Fga\ObjectRef\of('user', 'alice'),
     'can_read',
     'document',
 );
@@ -77,11 +84,11 @@ $set = $checker->accessSet(
 $pdo->query("SELECT * FROM documents WHERE id::text IN ({$set->sql})");
 ```
 
-Pass `accessibleFunctions` to `Melange\Config` to use the inlined
+Pass `accessibleFunctions` to `Melange\Config\of()` to use the inlined
 `accessible_{type}_{relation}` functions instead of `accessible_objects`:
 
 ```php
-new Melange\Config(
+Melange\Config\of(
     accessibleFunctions: [
         'document.can_read' => 'accessible_document_can_read',
     ],
@@ -90,7 +97,7 @@ new Melange\Config(
 
 ## Errors
 
-All exceptions implement `Fga\FgaException`. SQLSTATE `M2002`
+All exceptions implement `Fga\Exception\FgaException`. SQLSTATE `M2002`
 (`ResolutionTooComplex`), `M2003` (`RelationNotExposed`), and `42883`
 (`MissingFunction`) map to typed exceptions.
 
