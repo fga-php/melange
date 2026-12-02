@@ -89,7 +89,7 @@ final class CheckTest extends TestCase
     {
         $this->expectException(InvalidContextualTuple::class);
 
-        $this->checker->check($this->user('alice'), 'can_read', $this->document('d2'), [
+        (void) $this->checker->check($this->user('alice'), 'can_read', $this->document('d2'), [
             new ContextualTuple(ObjectRef::of('team', 'eng#'), 'member', ObjectRef::of('user', 'alice')),
         ]);
     }

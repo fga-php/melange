@@ -18,7 +18,7 @@ final class ErrorTest extends TestCase
 
         $this->expectException(MissingTuplesView::class);
 
-        $this->checker->check($this->user('alice'), 'can_read', $this->document('d1'));
+        (void) $this->checker->check($this->user('alice'), 'can_read', $this->document('d1'));
     }
 
     public function testItReportsMissingFunctions(): void
@@ -26,7 +26,7 @@ final class ErrorTest extends TestCase
         $this->pdo->exec('DROP FUNCTION IF EXISTS check_permission(text, text, text, text, text) CASCADE');
 
         try {
-            $this->checker->check($this->user('alice'), 'can_read', $this->document('d1'));
+            (void) $this->checker->check($this->user('alice'), 'can_read', $this->document('d1'));
             self::fail('The check should have failed.');
         } catch (MissingFunction $exception) {
             self::assertStringContainsString('check_permission', $exception->getMessage());

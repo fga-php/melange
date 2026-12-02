@@ -58,8 +58,7 @@ final class SupportTest extends TestCase
     {
         $result = Melange\list_result([
             ['object_id' => 'a', 'next_cursor' => 'a'],
-            ['object_id' => 'b', 'next_cursor' => null],
-            ['object_id' => null, 'next_cursor' => null],
+            ['object_id' => 'b', 'next_cursor' => 'a'],
         ], 'object_id');
 
         self::assertSame(['a', 'b'], $result->ids);

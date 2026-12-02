@@ -8,6 +8,8 @@ use Closure;
 use Fga;
 use InvalidArgumentException;
 use Melange;
+use NoDiscard;
+use Override;
 use PDO;
 
 use function array_fill;
@@ -34,6 +36,8 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
         $this->contextualTuples = new ContextualTuples($this->queries, $config->databaseSchema);
     }
 
+    #[NoDiscard]
+    #[Override]
     public function check(
         Fga\ObjectRef $subject,
         string $relation,
@@ -51,6 +55,8 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
         ));
     }
 
+    #[NoDiscard]
+    #[Override]
     public function checkBulk(array $requests, array $contextualTuples = []): array
     {
         if ($requests === []) {
@@ -64,6 +70,7 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
         return $this->withContextualTuples($contextualTuples, fn(): array => $this->checkBulkWithoutContext($requests));
     }
 
+    #[Override]
     public function listObjects(
         Fga\ObjectRef $subject,
         string $relation,
@@ -83,6 +90,7 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
         ));
     }
 
+    #[Override]
     public function listSubjects(
         Fga\ObjectRef $object,
         string $relation,
@@ -102,6 +110,7 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
         ));
     }
 
+    #[Override]
     public function explain(
         Fga\ObjectRef $subject,
         string $relation,
@@ -117,6 +126,7 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
         return Melange\decode_trace($row['trace'] ?? null, 'explain_permission');
     }
 
+    #[Override]
     public function expand(
         Fga\ObjectRef $object,
         string $relation,
@@ -132,6 +142,7 @@ final readonly class Checker implements Fga\Checker, Fga\AccessFilter
         return Melange\decode_userset_tree($row['tree'] ?? null, 'expand_permission');
     }
 
+    #[Override]
     public function accessSet(Fga\ObjectRef $subject, string $relation, string $objectType): Fga\AccessSet
     {
         $function = $this->config->accessibleFunction($objectType, $relation);

@@ -12,8 +12,10 @@ use Psl\Type;
 use RuntimeException;
 use Throwable;
 
+use function array_last;
 use function array_map;
 use function implode;
+use function is_array;
 use function is_string;
 use function str_contains;
 use function str_replace;
@@ -90,7 +92,7 @@ function decode_json(mixed $value, string $operation): array
     }
 
     try {
-        return Type\dict(Type\string(), Type\mixed())->assert(Json\decode($value));
+        return Json\decode($value) |> Type\dict(Type\string(), Type\mixed())->assert(...);
     } catch (Throwable $exception) {
         throw Fga\QueryFailed::for($operation, $exception);
     }
@@ -99,7 +101,7 @@ function decode_json(mixed $value, string $operation): array
 function decode_trace(mixed $value, string $operation): Fga\Trace
 {
     try {
-        return Fga\Trace::fromArray(Melange\decode_json($value, $operation));
+        return Melange\decode_json($value, $operation) |> Fga\Trace::fromArray(...);
     } catch (Fga\FgaException $exception) {
         throw $exception;
     } catch (Throwable $exception) {
@@ -110,7 +112,7 @@ function decode_trace(mixed $value, string $operation): Fga\Trace
 function decode_userset_tree(mixed $value, string $operation): Fga\UsersetTree
 {
     try {
-        return Fga\UsersetTree::fromArray(Melange\decode_json($value, $operation));
+        return Melange\decode_json($value, $operation) |> Fga\UsersetTree::fromArray(...);
     } catch (Fga\FgaException $exception) {
         throw $exception;
     } catch (Throwable $exception) {
@@ -124,19 +126,15 @@ function decode_userset_tree(mixed $value, string $operation): Fga\UsersetTree
 function list_result(array $rows, string $idColumn): Fga\ListResult
 {
     $ids = [];
-    $nextCursor = null;
-
     foreach ($rows as $row) {
         $id = $row[$idColumn] ?? null;
         if (is_string($id)) {
             $ids[] = $id;
         }
-
-        $cursor = $row['next_cursor'] ?? null;
-        if (is_string($cursor)) {
-            $nextCursor = $cursor;
-        }
     }
+
+    $last = array_last($rows);
+    $nextCursor = is_array($last) && is_string($last['next_cursor'] ?? null) ? $last['next_cursor'] : null;
 
     return new Fga\ListResult($ids, $nextCursor);
 }

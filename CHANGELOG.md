@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - Relicensed the package under the MIT License.
+- Adopted PHP 8.5 idioms: `#[\Override]`, `#[\NoDiscard]` on checker results,
+  `array_find_key()` / `array_map()`, `array_last()`, and pipe expressions
+  for JSON decoding.
 - Install `fga-php/fga` `^0.1.1` from Packagist instead of a local path repository.
 - Renamed the driver namespace from `Fga\Melange` to `Melange` and the main
   classes to `Melange\Checker` and `Melange\Config`.

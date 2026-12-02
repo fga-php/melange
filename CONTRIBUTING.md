@@ -47,6 +47,9 @@ for a native database.
 - Follow the Mago PER-CS formatter; run `just fmt`.
 - Keep the driver independent from Laravel.
 - The package is flat under `src/`; helpers are plain functions in `src/functions.php`.
+- Prefer PHP 8.4/8.5 idioms: `new Foo()->bar()`, `#[\Override]`,
+  `#[\NoDiscard]` on important results, native `array_*` helpers, and `|>`
+  only when it clarifies a chain.
 - Add integration tests for SQL behavior and unit tests for pure helpers.
 - Do not commit `composer.lock`, `vendor/`, `var/`, or `.composer-cache/`.
 
