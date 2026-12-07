@@ -20,7 +20,7 @@ abstract class TestCase extends BaseTestCase
 {
     protected PDO $pdo;
 
-    protected Melange\Checker $checker;
+    protected Melange\Evaluator $evaluator;
 
     public static function setUpBeforeClass(): void
     {
@@ -31,7 +31,7 @@ abstract class TestCase extends BaseTestCase
     {
         $this->pdo = Database::pdo();
         $this->pdo->beginTransaction();
-        $this->checker = $this->makeChecker();
+        $this->evaluator = $this->makeEvaluator();
         $this->seed();
     }
 
@@ -42,9 +42,9 @@ abstract class TestCase extends BaseTestCase
         }
     }
 
-    protected function makeChecker(?Melange\Config\Config $config = null): Melange\Checker
+    protected function makeEvaluator(?Melange\Config\Config $config = null): Melange\Evaluator
     {
-        return new Melange\Checker($this->pdo, $config ?? Melange\Config\of());
+        return new Melange\Evaluator($this->pdo, $config ?? Melange\Config\of());
     }
 
     protected function seed(): void

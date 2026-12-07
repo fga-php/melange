@@ -14,7 +14,7 @@
     "require": {
         "ext-pdo": "*",
         "ext-pdo_pgsql": "*",
-        "fga-php/fga": "^0.2.0",
+        "fga-php/fga": "^0.3.0",
         "php": "~8.5.0 || ~8.6.0",
         "php-standard-library/json": "^6.4",
         "php-standard-library/type": "^6.4"
@@ -68,7 +68,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

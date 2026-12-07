@@ -6,10 +6,10 @@ namespace Melange\Internal;
 
 use Closure;
 use Fga;
-use Fga\Check\ContextualTuple;
 use Fga\Exception\InvalidContextualTuple;
 use Fga\Exception\MissingTuplesView;
 use Fga\Exception\UnsupportedOperation;
+use Fga\Options\ContextualTuple;
 use Melange;
 
 use function implode;
@@ -62,7 +62,7 @@ final class ContextualTuples
                 throw InvalidContextualTuple::atIndex($index, 'expected a ContextualTuple.');
             }
 
-            if (Fga\ObjectRef\userset_relation($tuple->subject) === '') {
+            if (Fga\Subject\userset_relation($tuple->subject) === '') {
                 throw InvalidContextualTuple::atIndex($index, 'the userset subject relation is missing.');
             }
         }
@@ -80,9 +80,9 @@ final class ContextualTuples
                 '(%s::text, %s::text, %s::text, %s::text, %s::text)',
                 Melange\Internal\Sql\quoted_literal($tuple->subject->type),
                 Melange\Internal\Sql\quoted_literal($tuple->subject->id),
-                Melange\Internal\Sql\quoted_literal($tuple->relation),
-                Melange\Internal\Sql\quoted_literal($tuple->object->type),
-                Melange\Internal\Sql\quoted_literal($tuple->object->id),
+                Melange\Internal\Sql\quoted_literal($tuple->action->name),
+                Melange\Internal\Sql\quoted_literal($tuple->resource->type),
+                Melange\Internal\Sql\quoted_literal($tuple->resource->id),
             );
         }
 

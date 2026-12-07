@@ -7,7 +7,8 @@ namespace Melange\Tests\Feature;
 use Fga;
 use Fga\Exception\MissingFunction;
 use Fga\Exception\MissingTuplesView;
-use Fga\ObjectRef\ObjectRef;
+use Fga\Resource\Resource;
+use Fga\Subject\Subject;
 use Melange\Tests\Support\Database;
 use Melange\Tests\TestCase;
 
@@ -19,7 +20,7 @@ final class ErrorTest extends TestCase
 
         $this->expectException(MissingTuplesView::class);
 
-        (void) $this->checker->check($this->user('alice'), 'can_read', $this->document('d1'));
+        (void) $this->evaluator->evaluate($this->request());
     }
 
     public function testItReportsMissingFunctions(): void
@@ -27,8 +28,8 @@ final class ErrorTest extends TestCase
         $this->pdo->exec('DROP FUNCTION IF EXISTS check_permission(text, text, text, text, text) CASCADE');
 
         try {
-            (void) $this->checker->check($this->user('alice'), 'can_read', $this->document('d1'));
-            self::fail('The check should have failed.');
+            (void) $this->evaluator->evaluate($this->request());
+            self::fail('The evaluation should have failed.');
         } catch (MissingFunction $exception) {
             self::assertStringContainsString('check_permission', $exception->getMessage());
         } finally {
@@ -36,13 +37,18 @@ final class ErrorTest extends TestCase
         }
     }
 
-    private function user(string $id): ObjectRef
+    private function request(): Fga\Evaluation\EvaluationRequest
     {
-        return Fga\ObjectRef\of('user', $id);
+        return Fga\Evaluation\request($this->user('alice'), Fga\Action\of('can_read'), $this->document('d1'));
     }
 
-    private function document(string $id): ObjectRef
+    private function user(string $id): Subject
     {
-        return Fga\ObjectRef\of('document', $id);
+        return Fga\Subject\of('user', $id);
+    }
+
+    private function document(string $id): Resource
+    {
+        return Fga\Resource\of('document', $id);
     }
 }

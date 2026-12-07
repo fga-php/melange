@@ -6,7 +6,8 @@ namespace Melange\Tests\Feature;
 
 use Fga;
 use Fga\Access\AccessSet;
-use Fga\ObjectRef\ObjectRef;
+use Fga\Exception\UnsupportedOperation;
+use Fga\Subject\Subject;
 use Melange;
 use Melange\Tests\TestCase;
 use PDO;
@@ -17,7 +18,11 @@ final class AccessFilterTest extends TestCase
 {
     public function testItUsesTheGenericAccessibleObjectsFunction(): void
     {
-        $set = $this->checker->accessSet($this->user('alice'), 'can_read', 'document');
+        $set = $this->evaluator->accessSet(
+            $this->user('alice'),
+            Fga\Action\of('can_read'),
+            Fga\Resource\type('document'),
+        );
 
         self::assertStringContainsString('accessible_objects', $set->sql);
         self::assertSame(['d1', 'd3'], $this->ids($set));
@@ -25,11 +30,11 @@ final class AccessFilterTest extends TestCase
 
     public function testItUsesTheGeneratedPerRelationFunction(): void
     {
-        $checker = $this->makeChecker(Melange\Config\of(accessibleFunctions: [
+        $evaluator = $this->makeEvaluator(Melange\Config\of(accessibleFunctions: [
             'document.can_read' => 'accessible_document_can_read',
         ]));
 
-        $set = $checker->accessSet($this->user('alice'), 'can_read', 'document');
+        $set = $evaluator->accessSet($this->user('alice'), Fga\Action\of('can_read'), Fga\Resource\type('document'));
 
         self::assertStringContainsString('accessible_document_can_read', $set->sql);
         self::assertSame(['d1', 'd3'], $this->ids($set));
@@ -37,12 +42,29 @@ final class AccessFilterTest extends TestCase
 
     public function testItQualifiesTheFunctionsWithTheConfiguredSchema(): void
     {
-        $checker = $this->makeChecker(Melange\Config\of(databaseSchema: 'public'));
+        $evaluator = $this->makeEvaluator(Melange\Config\of(databaseSchema: 'public'));
 
-        $set = $checker->accessSet($this->user('alice'), 'can_read', 'document');
+        $set = $evaluator->accessSet($this->user('alice'), Fga\Action\of('can_read'), Fga\Resource\type('document'));
 
         self::assertStringContainsString('"public"."accessible_objects"', $set->sql);
         self::assertSame(['d1', 'd3'], $this->ids($set));
+    }
+
+    public function testItRejectsContextualTuples(): void
+    {
+        $alice = $this->user('alice');
+        $document = Fga\Resource\of('document', 'd1');
+
+        $this->expectException(UnsupportedOperation::class);
+
+        (void) $this->evaluator->accessSet(
+            $alice,
+            Fga\Action\of('can_read'),
+            Fga\Resource\type('document'),
+            Fga\Options\of([
+                Fga\Options\contextual_tuple($alice, 'editor', $document),
+            ]),
+        );
     }
 
     /**
@@ -65,8 +87,8 @@ final class AccessFilterTest extends TestCase
         return $ids;
     }
 
-    private function user(string $id): ObjectRef
+    private function user(string $id): Subject
     {
-        return Fga\ObjectRef\of('user', $id);
+        return Fga\Subject\of('user', $id);
     }
 }

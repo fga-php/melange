@@ -16,17 +16,6 @@ use PHPUnit\Framework\TestCase;
 
 final class WireTest extends TestCase
 {
-    public function testItMapsListRows(): void
-    {
-        $result = Melange\Internal\list_result([
-            ['object_id' => 'a', 'next_cursor' => 'a'],
-            ['object_id' => 'b', 'next_cursor' => 'a'],
-        ], 'object_id');
-
-        self::assertSame(['a', 'b'], $result->ids);
-        self::assertSame('a', $result->nextCursor);
-    }
-
     public function testItDecodesJson(): void
     {
         self::assertSame(['a' => 1], Melange\Internal\decode_json('{"a":1}', 'test'));

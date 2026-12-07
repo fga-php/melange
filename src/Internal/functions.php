@@ -11,8 +11,6 @@ use Psl\Type;
 use RuntimeException;
 use Throwable;
 
-use function array_last;
-use function is_array;
 use function is_string;
 use function str_contains;
 
@@ -90,25 +88,4 @@ function decode_userset_tree(mixed $value, string $operation): Fga\UsersetTree\U
     } catch (Throwable $exception) {
         throw Fga\Exception\QueryFailed::for($operation, $exception);
     }
-}
-
-/**
- * @internal
- *
- * @param list<array<string, mixed>> $rows
- */
-function list_result(array $rows, string $idColumn): Fga\ListResult\ListResult
-{
-    $ids = [];
-    foreach ($rows as $row) {
-        $id = $row[$idColumn] ?? null;
-        if (is_string($id)) {
-            $ids[] = $id;
-        }
-    }
-
-    $last = array_last($rows);
-    $nextCursor = is_array($last) && is_string($last['next_cursor'] ?? null) ? $last['next_cursor'] : null;
-
-    return Fga\ListResult\of($ids, $nextCursor);
 }
