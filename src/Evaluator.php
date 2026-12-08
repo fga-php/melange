@@ -214,8 +214,8 @@ final readonly class Evaluator implements
 
         $function = Config\accessible_function($this->config, $resourceType->type, $action->name);
 
-        if ($function !== null) {
-            return new AccessSet(
+        if ($function !== null && $function !== '') {
+            return Fga\Access\set(
                 sprintf('SELECT object_id FROM %s(?, ?)', Internal\Sql\qualified_identifier(
                     $function,
                     $this->config->databaseSchema,
@@ -224,7 +224,7 @@ final readonly class Evaluator implements
             );
         }
 
-        return new AccessSet(
+        return Fga\Access\set(
             sprintf('SELECT object_id FROM %s(?, ?, ?, ?)', Config\function_name($this->config, 'accessible_objects')),
             [$subject->type, $subject->id, $action->name, $resourceType->type],
         );
@@ -249,7 +249,7 @@ final readonly class Evaluator implements
 
     /**
      * @param list<Evaluation> $evaluations
-     * @return array<int, bool>
+     * @return list<bool>
      */
     private function checkBulkWithoutContext(array $evaluations): array
     {

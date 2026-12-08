@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Melange\Internal;
 
+use Fga;
 use Fga\Page\PageInfo;
-use Fga\Resource\Resource;
 use Fga\Search\ResourceSearchResult;
 use Fga\Search\SubjectSearchResult;
-use Fga\Subject\Subject;
 
 use function array_last;
 use function count;
@@ -33,7 +32,7 @@ final class SearchResults
             $id = $row['object_id'] ?? null;
 
             if (is_string($id)) {
-                $resources[] = new Resource($type, $id);
+                $resources[] = Fga\Resource\of($type, $id);
             }
         }
 
@@ -51,7 +50,7 @@ final class SearchResults
             $id = $row['subject_id'] ?? null;
 
             if (is_string($id)) {
-                $subjects[] = new Subject($type, $id);
+                $subjects[] = Fga\Subject\of($type, $id);
             }
         }
 
@@ -75,6 +74,6 @@ final class SearchResults
             return null;
         }
 
-        return new PageInfo($next, count: $count);
+        return Fga\Page\info($next, count: $count);
     }
 }

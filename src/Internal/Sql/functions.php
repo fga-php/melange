@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Melange\Internal\Sql;
 
+use Psl\Type;
+
 use function array_map;
 use function implode;
 use function str_contains;
@@ -11,6 +13,8 @@ use function str_replace;
 
 /**
  * @internal
+ *
+ * @return non-empty-string
  */
 function quoted_identifier(string $identifier): string
 {
@@ -19,9 +23,13 @@ function quoted_identifier(string $identifier): string
 
 /**
  * @internal
+ *
+ * @return non-empty-string
  */
 function qualified_identifier(string $identifier, string $schema): string
 {
+    $identifier = Type\non_empty_string()->assert($identifier);
+
     if ($schema === '') {
         return $identifier;
     }
@@ -31,6 +39,8 @@ function qualified_identifier(string $identifier, string $schema): string
 
 /**
  * @internal
+ *
+ * @return non-empty-string
  */
 function quoted_literal(string $value): string
 {
@@ -47,6 +57,7 @@ function quoted_literal(string $value): string
  * @internal
  *
  * @param list<string> $values
+ * @return non-empty-string
  */
 function postgres_array(array $values): string
 {

@@ -44,7 +44,7 @@ function map_exception(PDOException $exception, string $operation): Fga\Exceptio
 /**
  * @internal
  *
- * @return array<array-key, mixed>
+ * @return array<string, mixed>
  */
 function decode_json(mixed $value, string $operation): array
 {

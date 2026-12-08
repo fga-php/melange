@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Use the validated core factories for search results and access sets.
+- Refined PHPDoc types for SQL helpers, decoded JSON, bulk results, and page metadata.
+
 ## [0.3.0] - 2026-12-07
 
 ### Changed

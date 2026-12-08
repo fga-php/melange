@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Melange\Config;
 
 use Melange;
+use Psl\Type;
 
 /**
  * Create checker configuration.
@@ -21,11 +22,13 @@ function of(string $databaseSchema = '', array $accessibleFunctions = []): Confi
 /**
  * Resolve a generated function name against the configured schema.
  *
+ * @return non-empty-string
+ *
  * @api
  */
 function function_name(Config $config, string $name): string
 {
-    return Melange\Internal\Sql\qualified_identifier($name, $config->databaseSchema);
+    return Melange\Internal\Sql\qualified_identifier(Type\non_empty_string()->assert($name), $config->databaseSchema);
 }
 
 /**
