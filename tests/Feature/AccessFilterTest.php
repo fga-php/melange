@@ -18,11 +18,7 @@ final class AccessFilterTest extends TestCase
 {
     public function testItUsesTheGenericAccessibleObjectsFunction(): void
     {
-        $set = $this->evaluator->accessSet(
-            $this->user('alice'),
-            Fga\Action\of('can_read'),
-            Fga\Resource\type('document'),
-        );
+        $set = $this->client->accessSet($this->user('alice'), Fga\Action\of('can_read'), Fga\Resource\type('document'));
 
         self::assertStringContainsString('accessible_objects', $set->sql);
         self::assertSame(['d1', 'd3'], $this->ids($set));
@@ -30,11 +26,11 @@ final class AccessFilterTest extends TestCase
 
     public function testItUsesTheGeneratedPerRelationFunction(): void
     {
-        $evaluator = $this->makeEvaluator(Melange\Config\of(accessibleFunctions: [
+        $client = $this->makeClient(Melange\Config\of(accessibleFunctions: [
             'document.can_read' => 'accessible_document_can_read',
         ]));
 
-        $set = $evaluator->accessSet($this->user('alice'), Fga\Action\of('can_read'), Fga\Resource\type('document'));
+        $set = $client->accessSet($this->user('alice'), Fga\Action\of('can_read'), Fga\Resource\type('document'));
 
         self::assertStringContainsString('accessible_document_can_read', $set->sql);
         self::assertSame(['d1', 'd3'], $this->ids($set));
@@ -42,9 +38,9 @@ final class AccessFilterTest extends TestCase
 
     public function testItQualifiesTheFunctionsWithTheConfiguredSchema(): void
     {
-        $evaluator = $this->makeEvaluator(Melange\Config\of(databaseSchema: 'public'));
+        $client = $this->makeClient(Melange\Config\of(databaseSchema: 'public'));
 
-        $set = $evaluator->accessSet($this->user('alice'), Fga\Action\of('can_read'), Fga\Resource\type('document'));
+        $set = $client->accessSet($this->user('alice'), Fga\Action\of('can_read'), Fga\Resource\type('document'));
 
         self::assertStringContainsString('"public"."accessible_objects"', $set->sql);
         self::assertSame(['d1', 'd3'], $this->ids($set));
@@ -57,7 +53,7 @@ final class AccessFilterTest extends TestCase
 
         $this->expectException(UnsupportedOperation::class);
 
-        (void) $this->evaluator->accessSet(
+        (void) $this->client->accessSet(
             $alice,
             Fga\Action\of('can_read'),
             Fga\Resource\type('document'),

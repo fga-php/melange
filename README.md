@@ -24,9 +24,9 @@ Requirements: PHP 8.5 or 8.6, `pdo_pgsql`, PostgreSQL 14+, and a database migrat
 use Fga;
 use Melange;
 
-$evaluator = new Melange\Evaluator($pdo);
+$client = new Melange\Client($pdo);
 
-$decision = $evaluator->evaluate(Fga\Evaluation\request(
+$decision = $client->evaluate(Fga\Evaluation\request(
     Fga\Subject\of('user', 'alice'),
     Fga\Action\of('can_read'),
     Fga\Resource\of('document', '123'),
@@ -39,7 +39,7 @@ $decision->context;  // reasons/obligations, if provided
 ### Batch evaluations
 
 ```php
-$result = $evaluator->evaluateAll(Fga\Evaluation\batch([
+$result = $client->evaluateAll(Fga\Evaluation\batch([
     Fga\Evaluation\of(
         Fga\Subject\of('user', 'alice'),
         Fga\Action\of('can_read'),
@@ -62,7 +62,7 @@ result list at the short-circuit point.
 $alice = Fga\Subject\of('user', 'alice');
 $document = Fga\Resource\of('document', '123');
 
-$decision = $evaluator->evaluate(Fga\Evaluation\request(
+$decision = $client->evaluate(Fga\Evaluation\request(
     $alice,
     Fga\Action\of('can_read'),
     $document,
@@ -79,7 +79,7 @@ generated SQL API does not support them.
 ### Searching
 
 ```php
-$result = $evaluator->searchResources(Fga\Search\resource_request(
+$result = $client->searchResources(Fga\Search\resource_request(
     Fga\Subject\of('user', 'alice'),
     Fga\Action\of('can_read'),
     Fga\Resource\type('document'),
@@ -93,13 +93,13 @@ foreach ($result->results as $resource) {
 $next = $result->page?->nextCursor; // '' means end, null means no page object
 ```
 
-`Melange\Evaluator` also implements `Fga\SubjectSearcher` through `searchSubjects()`. It
+`Melange\Client` also implements `Fga\SubjectSearcher` through `searchSubjects()`. It
 does not implement `Fga\ActionSearcher`.
 
 ### Custom database schema
 
 ```php
-$evaluator = new Melange\Evaluator($pdo, Melange\Config\of(databaseSchema: 'authz'));
+$client = new Melange\Client($pdo, Melange\Config\of(databaseSchema: 'authz'));
 ```
 
 The schema also has to be on the connection's `search_path`, because the generated
@@ -108,13 +108,13 @@ function bodies resolve `melange_tuples` through it.
 ### Explain and expand
 
 ```php
-$trace = $evaluator->explain(Fga\Evaluation\request(
+$trace = $client->explain(Fga\Evaluation\request(
     Fga\Subject\of('user', 'alice'),
     Fga\Action\of('can_read'),
     Fga\Resource\of('document', '1'),
 ));
 
-$tree = $evaluator->expand(Fga\Expand\request(
+$tree = $client->expand(Fga\Expand\request(
     Fga\Resource\of('document', '1'),
     Fga\Action\of('viewer'),
 ));
@@ -122,10 +122,10 @@ $tree = $evaluator->expand(Fga\Expand\request(
 
 ### Filtering a query
 
-`Melange\Evaluator` implements `Fga\AccessFilter`:
+`Melange\Client` implements `Fga\AccessFilter`:
 
 ```php
-$set = $evaluator->accessSet(
+$set = $client->accessSet(
     Fga\Subject\of('user', 'alice'),
     Fga\Action\of('can_read'),
     Fga\Resource\type('document'),

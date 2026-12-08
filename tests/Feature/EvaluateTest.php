@@ -50,7 +50,7 @@ final class EvaluateTest extends TestCase
 
     public function testAnUnknownObjectTypeIsDeniedWithoutAnError(): void
     {
-        $decision = $this->evaluator->evaluate(Fga\Evaluation\request(
+        $decision = $this->client->evaluate(Fga\Evaluation\request(
             $this->user('alice'),
             $this->action('can_read'),
             Fga\Resource\of('unknown', '1'),
@@ -61,7 +61,7 @@ final class EvaluateTest extends TestCase
 
     public function testItEvaluatesBatchesInOneCall(): void
     {
-        $result = $this->evaluator->evaluateAll(Fga\Evaluation\batch([
+        $result = $this->client->evaluateAll(Fga\Evaluation\batch([
             Fga\Evaluation\of($this->user('carol'), $this->action('can_read'), $this->document('d2')),
             Fga\Evaluation\of($this->user('alice'), $this->action('can_write'), $this->document('d1')),
             Fga\Evaluation\of($this->user('bob'), $this->action('can_write'), $this->document('d1')),
@@ -75,14 +75,14 @@ final class EvaluateTest extends TestCase
 
     public function testItReturnsAnEmptyBatchResult(): void
     {
-        $result = $this->evaluator->evaluateAll(Fga\Evaluation\batch([]));
+        $result = $this->client->evaluateAll(Fga\Evaluation\batch([]));
 
         self::assertSame([], $result->evaluations);
     }
 
     public function testItStopsOnTheFirstDenial(): void
     {
-        $result = $this->evaluator->evaluateAll(Fga\Evaluation\batch([
+        $result = $this->client->evaluateAll(Fga\Evaluation\batch([
             Fga\Evaluation\of($this->user('carol'), $this->action('can_read'), $this->document('d2')),
             Fga\Evaluation\of($this->user('alice'), $this->action('can_write'), $this->document('d1')),
             Fga\Evaluation\of($this->user('bob'), $this->action('can_write'), $this->document('d1')),
@@ -94,7 +94,7 @@ final class EvaluateTest extends TestCase
 
     public function testItStopsOnTheFirstPermit(): void
     {
-        $result = $this->evaluator->evaluateAll(Fga\Evaluation\batch([
+        $result = $this->client->evaluateAll(Fga\Evaluation\batch([
             Fga\Evaluation\of($this->user('alice'), $this->action('can_write'), $this->document('d1')),
             Fga\Evaluation\of($this->user('carol'), $this->action('can_read'), $this->document('d2')),
             Fga\Evaluation\of($this->user('bob'), $this->action('can_write'), $this->document('d1')),
@@ -112,20 +112,20 @@ final class EvaluateTest extends TestCase
             Fga\Options\contextual_tuple($alice, 'editor', $document),
         ]);
 
-        self::assertFalse($this->evaluator->evaluate(Fga\Evaluation\request(
+        self::assertFalse($this->client->evaluate(Fga\Evaluation\request(
             $alice,
             $this->action('can_read'),
             $document,
         ))->decision);
 
-        self::assertTrue($this->evaluator->evaluate(Fga\Evaluation\request(
+        self::assertTrue($this->client->evaluate(Fga\Evaluation\request(
             $alice,
             $this->action('can_read'),
             $document,
             options: $options,
         ))->decision);
 
-        self::assertFalse($this->evaluator->evaluate(Fga\Evaluation\request(
+        self::assertFalse($this->client->evaluate(Fga\Evaluation\request(
             $alice,
             $this->action('can_read'),
             $document,
@@ -140,7 +140,7 @@ final class EvaluateTest extends TestCase
             Fga\Options\contextual_tuple($alice, 'editor', $document),
         ]);
 
-        $result = $this->evaluator->evaluateAll(Fga\Evaluation\batch([Fga\Evaluation\of(
+        $result = $this->client->evaluateAll(Fga\Evaluation\batch([Fga\Evaluation\of(
             $alice,
             $this->action('can_read'),
             $document,
@@ -153,7 +153,7 @@ final class EvaluateTest extends TestCase
     {
         $this->expectException(InvalidContextualTuple::class);
 
-        (void) $this->evaluator->evaluate(Fga\Evaluation\request(
+        (void) $this->client->evaluate(Fga\Evaluation\request(
             $this->user('alice'),
             $this->action('can_read'),
             $this->document('d2'),
@@ -171,7 +171,7 @@ final class EvaluateTest extends TestCase
     {
         $this->expectException(UnsupportedOperation::class);
 
-        (void) $this->evaluator->evaluate(Fga\Evaluation\request(
+        (void) $this->client->evaluate(Fga\Evaluation\request(
             $this->user('alice'),
             $this->action('can_read'),
             $this->document('d1'),
@@ -183,7 +183,7 @@ final class EvaluateTest extends TestCase
     {
         $this->expectException(UnsupportedOperation::class);
 
-        (void) $this->evaluator->evaluate(Fga\Evaluation\request(Fga\Subject\of('user', 'alice', [
+        (void) $this->client->evaluate(Fga\Evaluation\request(Fga\Subject\of('user', 'alice', [
             'department' => 'Sales',
         ]), $this->action('can_read'), $this->document('d1')));
     }
@@ -192,7 +192,7 @@ final class EvaluateTest extends TestCase
     {
         $this->expectException(UnsupportedOperation::class);
 
-        (void) $this->evaluator->evaluate(Fga\Evaluation\request(
+        (void) $this->client->evaluate(Fga\Evaluation\request(
             $this->user('alice'),
             $this->action('can_read'),
             $this->document('d1'),
@@ -206,21 +206,21 @@ final class EvaluateTest extends TestCase
         $document = $this->document('d2');
         $read = $this->action('can_read');
 
-        self::assertFalse($this->evaluator->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision);
+        self::assertFalse($this->client->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision);
 
         $this->pdo->exec('SAVEPOINT fga_visibility');
         $this->insert('document_editors', ['document_id' => 'd2', 'user_id' => 'alice']);
 
-        self::assertTrue($this->evaluator->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision);
+        self::assertTrue($this->client->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision);
 
         $this->pdo->exec('ROLLBACK TO SAVEPOINT fga_visibility');
 
-        self::assertFalse($this->evaluator->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision);
+        self::assertFalse($this->client->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision);
     }
 
     private function evaluate(string $user, string $action, string $document): bool
     {
-        return $this->evaluator->evaluate(Fga\Evaluation\request(
+        return $this->client->evaluate(Fga\Evaluation\request(
             $this->user($user),
             $this->action($action),
             $this->document($document),

@@ -52,10 +52,10 @@ must-be-final = true
 reason = "Melange classes are final."
 
 [[guard.structural.rules]]
-on = "Melange\\Evaluator"
+on = "Melange\\Client"
 target = "class"
 must-be-readonly = true
-reason = "The evaluator is immutable; the PDO handle is a dependency."
+reason = "The client is immutable; the PDO handle is a dependency."
 
 [[guard.structural.rules]]
 on = "Melange\\Config\\Config"

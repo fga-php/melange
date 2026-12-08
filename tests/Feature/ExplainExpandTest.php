@@ -14,7 +14,7 @@ final class ExplainExpandTest extends TestCase
 {
     public function testItExplainsAnAllowedCheck(): void
     {
-        $trace = $this->evaluator->explain(Fga\Evaluation\request(
+        $trace = $this->client->explain(Fga\Evaluation\request(
             $this->user('alice'),
             Fga\Action\of('can_read'),
             $this->document('d1'),
@@ -30,7 +30,7 @@ final class ExplainExpandTest extends TestCase
 
     public function testItExplainsADeniedCheck(): void
     {
-        $trace = $this->evaluator->explain(Fga\Evaluation\request(
+        $trace = $this->client->explain(Fga\Evaluation\request(
             $this->user('carol'),
             Fga\Action\of('can_read'),
             $this->document('d1'),
@@ -42,14 +42,14 @@ final class ExplainExpandTest extends TestCase
 
     public function testItExpandsADirectRelation(): void
     {
-        $tree = $this->evaluator->expand(Fga\Expand\request($this->document('d2'), Fga\Action\of('editor')));
+        $tree = $this->client->expand(Fga\Expand\request($this->document('d2'), Fga\Action\of('editor')));
 
         self::assertSame(['user:carol'], Fga\UsersetTree\flatten_users($tree));
     }
 
     public function testItExpandsAComputedRelationWithoutChasingPointers(): void
     {
-        $tree = $this->evaluator->expand(Fga\Expand\request($this->document('d2'), Fga\Action\of('viewer')));
+        $tree = $this->client->expand(Fga\Expand\request($this->document('d2'), Fga\Action\of('viewer')));
 
         self::assertNotNull($tree->root);
         self::assertNotNull($tree->root->union);
@@ -60,11 +60,7 @@ final class ExplainExpandTest extends TestCase
     {
         $this->insert('document_editors', ['document_id' => 'd2', 'user_id' => 'alice']);
 
-        $tree = $this->evaluator->expand(Fga\Expand\request(
-            $this->document('d2'),
-            Fga\Action\of('editor'),
-            maxLeaf: 1,
-        ));
+        $tree = $this->client->expand(Fga\Expand\request($this->document('d2'), Fga\Action\of('editor'), maxLeaf: 1));
 
         self::assertTrue($tree->root?->leaf?->users?->usersTruncated);
         self::assertCount(1, $tree->root?->leaf?->users->users ?? []);
@@ -77,7 +73,7 @@ final class ExplainExpandTest extends TestCase
 
         $this->expectException(UnsupportedOperation::class);
 
-        (void) $this->evaluator->explain(Fga\Evaluation\request(
+        (void) $this->client->explain(Fga\Evaluation\request(
             $alice,
             Fga\Action\of('can_read'),
             $document,
@@ -94,7 +90,7 @@ final class ExplainExpandTest extends TestCase
 
         $this->expectException(UnsupportedOperation::class);
 
-        (void) $this->evaluator->expand(Fga\Expand\request(
+        (void) $this->client->expand(Fga\Expand\request(
             $document,
             Fga\Action\of('can_read'),
             options: Fga\Options\of([

@@ -20,7 +20,7 @@ final class ErrorTest extends TestCase
 
         $this->expectException(MissingTuplesView::class);
 
-        (void) $this->evaluator->evaluate($this->request());
+        (void) $this->client->evaluate($this->request());
     }
 
     public function testItReportsMissingFunctions(): void
@@ -28,7 +28,7 @@ final class ErrorTest extends TestCase
         $this->pdo->exec('DROP FUNCTION IF EXISTS check_permission(text, text, text, text, text) CASCADE');
 
         try {
-            (void) $this->evaluator->evaluate($this->request());
+            (void) $this->client->evaluate($this->request());
             self::fail('The evaluation should have failed.');
         } catch (MissingFunction $exception) {
             self::assertStringContainsString('check_permission', $exception->getMessage());

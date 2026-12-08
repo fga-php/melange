@@ -34,14 +34,14 @@ use function count;
 use function sprintf;
 
 /**
- * A Melange evaluator backed by a PDO PostgreSQL connection.
+ * A Melange client backed by a PDO PostgreSQL connection.
  *
  * Use the same PDO instance as the application's current transaction to make
  * checks see uncommitted rows.
  *
  * @api
  */
-final readonly class Evaluator implements
+final readonly class Client implements
     Fga\Evaluator,
     Fga\SubjectSearcher,
     Fga\ResourceSearcher,

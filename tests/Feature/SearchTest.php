@@ -18,7 +18,7 @@ final class SearchTest extends TestCase
 {
     public function testItSearchesTheResourcesASubjectCanRead(): void
     {
-        $result = $this->evaluator->searchResources($this->resourceRequest('alice', 'can_read'));
+        $result = $this->client->searchResources($this->resourceRequest('alice', 'can_read'));
 
         self::assertSame(['d1', 'd3'], $this->resourceIds($result->results));
         self::assertNull($result->page);
@@ -26,17 +26,13 @@ final class SearchTest extends TestCase
 
     public function testItPaginatesTheResourceSearch(): void
     {
-        $first = $this->evaluator->searchResources($this->resourceRequest(
-            'alice',
-            'can_read',
-            new PageRequest(limit: 1),
-        ));
+        $first = $this->client->searchResources($this->resourceRequest('alice', 'can_read', new PageRequest(limit: 1)));
 
         self::assertSame(['d1'], $this->resourceIds($first->results));
         self::assertSame('d1', $first->page?->nextCursor);
         self::assertSame(1, $first->page?->count);
 
-        $second = $this->evaluator->searchResources($this->resourceRequest(
+        $second = $this->client->searchResources($this->resourceRequest(
             'alice',
             'can_read',
             new PageRequest(cursor: $first->page?->nextCursor, limit: 1),
@@ -48,7 +44,7 @@ final class SearchTest extends TestCase
 
     public function testItSearchesTheSubjectsThatCanReadAnObject(): void
     {
-        $result = $this->evaluator->searchSubjects(Fga\Search\subject_request(
+        $result = $this->client->searchSubjects(Fga\Search\subject_request(
             Fga\Subject\type('user'),
             Fga\Action\of('can_read'),
             $this->document('d1'),
@@ -59,7 +55,7 @@ final class SearchTest extends TestCase
 
     public function testItSearchesDirectEditors(): void
     {
-        $result = $this->evaluator->searchResources($this->resourceRequest('carol', 'can_read'));
+        $result = $this->client->searchResources($this->resourceRequest('carol', 'can_read'));
 
         self::assertSame(['d2', 'd3'], $this->resourceIds($result->results));
     }
@@ -69,7 +65,7 @@ final class SearchTest extends TestCase
         $alice = $this->user('alice');
         $document = $this->document('d2');
 
-        $result = $this->evaluator->searchResources(Fga\Search\resource_request(
+        $result = $this->client->searchResources(Fga\Search\resource_request(
             $alice,
             Fga\Action\of('can_read'),
             Fga\Resource\type('document'),
@@ -85,7 +81,7 @@ final class SearchTest extends TestCase
     {
         $this->expectException(UnsupportedOperation::class);
 
-        (void) $this->evaluator->searchResources(Fga\Search\resource_request(
+        (void) $this->client->searchResources(Fga\Search\resource_request(
             $this->user('alice'),
             Fga\Action\of('can_read'),
             Fga\Resource\type('document'),
@@ -97,7 +93,7 @@ final class SearchTest extends TestCase
     {
         $this->expectException(UnsupportedOperation::class);
 
-        (void) $this->evaluator->searchResources(Fga\Search\resource_request(Fga\Subject\of('user', 'alice', [
+        (void) $this->client->searchResources(Fga\Search\resource_request(Fga\Subject\of('user', 'alice', [
             'department' => 'Sales',
         ]), Fga\Action\of('can_read'), Fga\Resource\type('document')));
     }
@@ -106,7 +102,7 @@ final class SearchTest extends TestCase
     {
         $this->expectException(UnsupportedOperation::class);
 
-        (void) $this->evaluator->searchResources(Fga\Search\resource_request(
+        (void) $this->client->searchResources(Fga\Search\resource_request(
             $this->user('alice'),
             Fga\Action\of('can_read'),
             Fga\Resource\type('document'),
@@ -116,7 +112,7 @@ final class SearchTest extends TestCase
 
     public function testItDoesNotImplementActionSearch(): void
     {
-        self::assertNotInstanceOf(Fga\ActionSearcher::class, $this->evaluator);
+        self::assertNotInstanceOf(Fga\ActionSearcher::class, $this->client);
     }
 
     private function resourceRequest(

@@ -9,6 +9,19 @@ All notable changes to this project will be documented in this file.
 - Use the validated core factories for search results and access sets.
 - Refined PHPDoc types for SQL helpers, decoded JSON, bulk results, and page metadata.
 
+## [0.4.0] - 2026-12-07
+
+### Changed
+
+- Rename `Melange\Evaluator` to `Melange\Client`.
+- The concrete client keeps implementing the capability contracts it supports:
+  `Fga\Evaluator`, `Fga\SubjectSearcher`, `Fga\ResourceSearcher`,
+  `Fga\Explainer`, `Fga\Expander`, and `Fga\AccessFilter`.
+
+### Breaking
+
+`Melange\Evaluator` is now `Melange\Client`. There is no compatibility alias.
+
 ## [0.3.0] - 2026-12-07
 
 ### Changed
