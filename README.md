@@ -15,8 +15,9 @@ that compiles OpenFGA schemas into SQL functions.
 composer require fga-php/melange
 ```
 
-Requirements: PHP 8.5 or 8.6, `pdo_pgsql`, PostgreSQL 14+, and a database migrated with
-`melange migrate` (or the SQL files from `melange generate migration`).
+Requirements: PHP 8.5 or 8.6, `pdo_pgsql`, PostgreSQL 14+, and a database
+migrated with `melange migrate` (recommended) or with SQL files from
+`melange generate migration` (advanced: commit the generated SQL).
 
 ## Usage
 
