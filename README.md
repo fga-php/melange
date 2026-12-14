@@ -33,14 +33,14 @@ $decision = $client->evaluate(Fga\Evaluation\request(
     Fga\Resource\of('document', '123'),
 ));
 
-$decision->decision; // true or false
+$decision->allowed; // true or false
 $decision->context;  // reasons/obligations, if provided
 ```
 
 ### Batch evaluations
 
 ```php
-$result = $client->evaluateAll(Fga\Evaluation\batch([
+$result = $client->evaluateAll(Fga\Evaluation\Batch\request([
     Fga\Evaluation\of(
         Fga\Subject\of('user', 'alice'),
         Fga\Action\of('can_read'),

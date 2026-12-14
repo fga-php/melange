@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Implement `evaluateAll()` with `Fga\Evaluation\Batch\BatchRequest`,
+  `BatchResult`, and `BatchSemantic` from `fga-php/fga`.
+
+### Fixed
+
+- Validate contextual tuple usersets against `Fga\Subject\userset_relation()`
+  returning `null` for malformed identifiers.
+
 ## [0.4.0] - 2026-12-07
 
 ### Changed

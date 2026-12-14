@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Melange\Tests\Feature;
 
 use Fga;
+use Fga\Evaluation\Batch\BatchSemantic;
 use Fga\Evaluation\Decision;
-use Fga\Evaluation\EvaluationsSemantic;
 use Fga\Exception\InvalidContextualTuple;
 use Fga\Exception\UnsupportedOperation;
 use Fga\Options\RequestExtension;
@@ -56,12 +56,12 @@ final class EvaluateTest extends TestCase
             Fga\Resource\of('unknown', '1'),
         ));
 
-        self::assertFalse($decision->decision);
+        self::assertFalse($decision->allowed);
     }
 
     public function testItEvaluatesBatchesInOneCall(): void
     {
-        $result = $this->client->evaluateAll(Fga\Evaluation\batch([
+        $result = $this->client->evaluateAll(Fga\Evaluation\Batch\request([
             Fga\Evaluation\of($this->user('carol'), $this->action('can_read'), $this->document('d2')),
             Fga\Evaluation\of($this->user('alice'), $this->action('can_write'), $this->document('d1')),
             Fga\Evaluation\of($this->user('bob'), $this->action('can_write'), $this->document('d1')),
@@ -69,39 +69,39 @@ final class EvaluateTest extends TestCase
 
         self::assertSame(
             [true, false, true],
-            array_map(static fn(Decision $decision): bool => $decision->decision, $result->evaluations),
+            array_map(static fn(Decision $decision): bool => $decision->allowed, $result->decisions),
         );
     }
 
     public function testItReturnsAnEmptyBatchResult(): void
     {
-        $result = $this->client->evaluateAll(Fga\Evaluation\batch([]));
+        $result = $this->client->evaluateAll(Fga\Evaluation\Batch\request([]));
 
-        self::assertSame([], $result->evaluations);
+        self::assertSame([], $result->decisions);
     }
 
     public function testItStopsOnTheFirstDenial(): void
     {
-        $result = $this->client->evaluateAll(Fga\Evaluation\batch([
+        $result = $this->client->evaluateAll(Fga\Evaluation\Batch\request([
             Fga\Evaluation\of($this->user('carol'), $this->action('can_read'), $this->document('d2')),
             Fga\Evaluation\of($this->user('alice'), $this->action('can_write'), $this->document('d1')),
             Fga\Evaluation\of($this->user('bob'), $this->action('can_write'), $this->document('d1')),
-        ], semantic: EvaluationsSemantic::DenyOnFirstDeny));
+        ], semantic: BatchSemantic::DenyOnFirstDeny));
 
-        self::assertCount(2, $result->evaluations);
-        self::assertFalse($result->evaluations[1]->decision);
+        self::assertCount(2, $result->decisions);
+        self::assertFalse($result->decisions[1]->allowed);
     }
 
     public function testItStopsOnTheFirstPermit(): void
     {
-        $result = $this->client->evaluateAll(Fga\Evaluation\batch([
+        $result = $this->client->evaluateAll(Fga\Evaluation\Batch\request([
             Fga\Evaluation\of($this->user('alice'), $this->action('can_write'), $this->document('d1')),
             Fga\Evaluation\of($this->user('carol'), $this->action('can_read'), $this->document('d2')),
             Fga\Evaluation\of($this->user('bob'), $this->action('can_write'), $this->document('d1')),
-        ], semantic: EvaluationsSemantic::PermitOnFirstPermit));
+        ], semantic: BatchSemantic::PermitOnFirstPermit));
 
-        self::assertCount(2, $result->evaluations);
-        self::assertTrue($result->evaluations[1]->decision);
+        self::assertCount(2, $result->decisions);
+        self::assertTrue($result->decisions[1]->allowed);
     }
 
     public function testItAppliesContextualTuplesOnlyToTheCurrentCall(): void
@@ -116,20 +116,20 @@ final class EvaluateTest extends TestCase
             $alice,
             $this->action('can_read'),
             $document,
-        ))->decision);
+        ))->allowed);
 
         self::assertTrue($this->client->evaluate(Fga\Evaluation\request(
             $alice,
             $this->action('can_read'),
             $document,
             options: $options,
-        ))->decision);
+        ))->allowed);
 
         self::assertFalse($this->client->evaluate(Fga\Evaluation\request(
             $alice,
             $this->action('can_read'),
             $document,
-        ))->decision);
+        ))->allowed);
     }
 
     public function testContextualTuplesWorkWithBatches(): void
@@ -140,13 +140,13 @@ final class EvaluateTest extends TestCase
             Fga\Options\contextual_tuple($alice, 'editor', $document),
         ]);
 
-        $result = $this->client->evaluateAll(Fga\Evaluation\batch([Fga\Evaluation\of(
+        $result = $this->client->evaluateAll(Fga\Evaluation\Batch\request([Fga\Evaluation\of(
             $alice,
             $this->action('can_read'),
             $document,
         )], $options));
 
-        self::assertTrue($result->evaluations[0]->decision);
+        self::assertTrue($result->decisions[0]->allowed);
     }
 
     public function testItRejectsAnInvalidContextualUserset(): void
@@ -159,7 +159,7 @@ final class EvaluateTest extends TestCase
             $this->document('d2'),
             options: Fga\Options\of([
                 Fga\Options\contextual_tuple(
-                    Fga\Subject\of('team', 'eng#'),
+                    new Fga\Subject\Subject('team', 'eng#'),
                     'member',
                     Fga\Resource\of('user', 'alice'),
                 ),
@@ -206,16 +206,16 @@ final class EvaluateTest extends TestCase
         $document = $this->document('d2');
         $read = $this->action('can_read');
 
-        self::assertFalse($this->client->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision);
+        self::assertFalse($this->client->evaluate(Fga\Evaluation\request($alice, $read, $document))->allowed);
 
         $this->pdo->exec('SAVEPOINT fga_visibility');
         $this->insert('document_editors', ['document_id' => 'd2', 'user_id' => 'alice']);
 
-        self::assertTrue($this->client->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision);
+        self::assertTrue($this->client->evaluate(Fga\Evaluation\request($alice, $read, $document))->allowed);
 
         $this->pdo->exec('ROLLBACK TO SAVEPOINT fga_visibility');
 
-        self::assertFalse($this->client->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision);
+        self::assertFalse($this->client->evaluate(Fga\Evaluation\request($alice, $read, $document))->allowed);
     }
 
     private function evaluate(string $user, string $action, string $document): bool
@@ -224,7 +224,7 @@ final class EvaluateTest extends TestCase
             $this->user($user),
             $this->action($action),
             $this->document($document),
-        ))->decision;
+        ))->allowed;
     }
 
     private function user(string $id): Subject

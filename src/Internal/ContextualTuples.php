@@ -14,6 +14,7 @@ use Melange;
 
 use function implode;
 use function sprintf;
+use function str_contains;
 
 /**
  * Manage the temporary melange_tuples view used for contextual tuples.
@@ -62,7 +63,7 @@ final class ContextualTuples
                 throw InvalidContextualTuple::atIndex($index, 'expected a ContextualTuple.');
             }
 
-            if (Fga\Subject\userset_relation($tuple->subject) === '') {
+            if (str_contains($tuple->subject->id, '#') && Fga\Subject\userset_relation($tuple->subject) === null) {
                 throw InvalidContextualTuple::atIndex($index, 'the userset subject relation is missing.');
             }
         }

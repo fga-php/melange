@@ -8,12 +8,12 @@ use Closure;
 use Fga;
 use Fga\Access\AccessSet;
 use Fga\Action\Action;
+use Fga\Evaluation\Batch\BatchRequest;
+use Fga\Evaluation\Batch\BatchResult;
+use Fga\Evaluation\Batch\BatchSemantic;
 use Fga\Evaluation\Decision;
 use Fga\Evaluation\Evaluation;
 use Fga\Evaluation\EvaluationRequest;
-use Fga\Evaluation\EvaluationsRequest;
-use Fga\Evaluation\EvaluationsResult;
-use Fga\Evaluation\EvaluationsSemantic;
 use Fga\Expand\ExpandRequest;
 use Fga\Options\RequestOptions;
 use Fga\Resource\ResourceType;
@@ -80,13 +80,13 @@ final readonly class Client implements
 
     #[NoDiscard]
     #[Override]
-    public function evaluateAll(EvaluationsRequest $request): EvaluationsResult
+    public function evaluateAll(BatchRequest $request): BatchResult
     {
         Internal\RequestGuard::assertOptions($request->options);
         Internal\RequestGuard::assertEvaluations($request->evaluations);
 
         if ($request->evaluations === []) {
-            return new EvaluationsResult([]);
+            return new BatchResult([]);
         }
 
         $allowed = $request->options->contextualTuples === []
@@ -100,16 +100,16 @@ final readonly class Client implements
         foreach ($allowed as $result) {
             $decisions[] = new Decision($result);
 
-            if ($request->semantic === EvaluationsSemantic::DenyOnFirstDeny && !$result) {
+            if ($request->semantic === BatchSemantic::DenyOnFirstDeny && !$result) {
                 break;
             }
 
-            if ($request->semantic === EvaluationsSemantic::PermitOnFirstPermit && $result) {
+            if ($request->semantic === BatchSemantic::PermitOnFirstPermit && $result) {
                 break;
             }
         }
 
-        return new EvaluationsResult($decisions);
+        return new BatchResult($decisions);
     }
 
     #[Override]
