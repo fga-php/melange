@@ -4,8 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-14
+
 ### Changed
 
+- Require `fga-php/fga` `^0.4.0`.
 - Implement `evaluateAll()` with `Fga\Evaluation\Batch\BatchRequest`,
   `BatchResult`, and `BatchSemantic` from `fga-php/fga`.
 
